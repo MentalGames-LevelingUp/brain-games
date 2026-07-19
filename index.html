@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BrainSpark · 110 Brain Games</title>
+<style>
+:root{
+  --blue:#3b82f6; --purple:#8b5cf6; --cyan:#06b6d4; --yellow:#facc15; --green:#22c55e; --red:#ef4444;
+  --ink:#17203a; --ink2:#4b5878; --card:rgba(255,255,255,.82); --card2:rgba(255,255,255,.66);
+  --line:rgba(23,32,58,.09); --shadow:0 14px 40px -12px rgba(62,72,150,.28);
+  --opt-bg:rgba(255,255,255,.92); --chip-bg:rgba(59,130,246,.10);
+}
+body.dark{
+  --ink:#eef2ff; --ink2:#a3aec9;
+  --card:rgba(24,32,56,.78); --card2:rgba(24,32,56,.62);
+  --line:rgba(238,242,255,.10); --shadow:0 16px 44px -12px rgba(0,0,0,.55);
+  --opt-bg:rgba(30,40,68,.92); --chip-bg:rgba(139,92,246,.16);
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink); min-height:100vh; overflow-x:hidden;
+  background:linear-gradient(150deg,#dbe9ff 0%,#e9e3ff 40%,#c9f6ff 75%,#fef9c3 130%);
+  transition:background .5s ease, color .3s ease;
+}
+body.dark{background:linear-gradient(160deg,#0b1026 0%,#191238 55%,#06202e 100%)}
+.bgfx{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+.blob{position:absolute; border-radius:50%; filter:blur(70px); opacity:.5; animation:drift 16s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:#7aa8ff;top:-90px;left:-80px}
+.b2{width:300px;height:300px;background:#c4a0ff;bottom:-70px;right:-60px;animation-delay:-6s}
+.b3{width:220px;height:220px;background:#79e7f2;bottom:22%;left:-90px;animation-delay:-11s}
+body.dark .blob{opacity:.28}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(46px,34px) scale(1.14)}}
+
+.app{position:relative;z-index:2;max-width:540px;margin:0 auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
+.screen{display:none; animation:pop .35s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0; transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.3rem;letter-spacing:.2px}
+.logo .zap{font-size:1.5rem; filter:drop-shadow(0 3px 6px rgba(250,204,21,.55))}
+.iconbtn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;
+  font-size:1.15rem;display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .12s ease, filter .2s; color:var(--ink)}
+.iconbtn:active{transform:scale(.92)}
+.top-actions{display:flex;gap:8px}
+
+/* ---------- cards / buttons ---------- */
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.btn{border:none;cursor:pointer;font:inherit;font-weight:800;color:#fff;border-radius:18px;
+  padding:15px 18px;font-size:1.02rem;letter-spacing:.3px;width:100%;
+  background:linear-gradient(120deg,var(--blue),var(--purple) 60%,var(--cyan) 130%);
+  box-shadow:0 12px 26px -8px rgba(99,102,241,.55), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .12s ease, box-shadow .2s, filter .2s; position:relative; overflow:hidden}
+.btn:hover{filter:brightness(1.05)} .btn:active{transform:scale(.965)}
+.btn:disabled{filter:grayscale(.7) brightness(.85); cursor:not-allowed; box-shadow:none; opacity:.6}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.btn.green{background:linear-gradient(120deg,#16a34a,#22c55e 60%,#4ade80);box-shadow:0 12px 26px -8px rgba(34,197,94,.5)}
+.btn.big{padding:17px 18px;font-size:1.12rem;border-radius:20px}
+.btn .sub{display:block;font-size:.72rem;font-weight:700;opacity:.85;margin-top:2px;letter-spacing:.6px}
+
+/* ---------- hero stats ---------- */
+.hero{background:linear-gradient(135deg,#4f6df5 0%,#8b5cf6 55%,#06b6d4 120%);color:#fff;border:none;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14);top:-70px;right:-50px}
+.hero .lvl-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.lvlbadge{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.45);
+  display:grid;place-items:center;font-size:1.7rem;box-shadow:inset 0 2px 8px rgba(255,255,255,.25)}
+.lvl-name{font-weight:800;font-size:1.15rem}
+.lvl-sub{font-size:.78rem;opacity:.92;font-weight:600}
+.xpbar{height:11px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:10px;overflow:hidden;position:relative;z-index:1}
+.xpbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--yellow),#fde68a);
+  box-shadow:0 0 10px rgba(250,204,21,.8);transition:width .8s cubic-bezier(.22,1,.36,1)}
+.chips{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:14px;
+  font-weight:800;font-size:.85rem;display:flex;gap:6px;align-items:center;backdrop-filter:blur(4px)}
+
+.sect-title{font-weight:800;font-size:1.02rem;margin:6px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.sect-title small{font-weight:700;color:var(--ink2);font-size:.74rem}
+
+/* segmented difficulty */
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:none;background:transparent;color:var(--ink2);font:inherit;font-weight:800;font-size:.78rem;
+  padding:9px 2px;border-radius:12px;cursor:pointer;transition:all .18s ease}
+.seg button.on{background:linear-gradient(120deg,var(--blue),var(--purple));color:#fff;box-shadow:0 6px 14px -5px rgba(99,102,241,.6)}
+
+/* category grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px;cursor:pointer;text-align:left;
+  font:inherit;color:var(--ink);box-shadow:var(--shadow);transition:transform .13s ease, filter .2s;position:relative;overflow:hidden}
+.cat:active{transform:scale(.955)}
+.cat .ci{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;margin-bottom:9px;
+  box-shadow:inset 0 2px 6px rgba(255,255,255,.5), 0 6px 14px -6px rgba(0,0,0,.25)}
+.cat .cn{font-weight:800;font-size:.9rem;line-height:1.2}
+.cat .cc{font-size:.7rem;color:var(--ink2);font-weight:700;margin-top:3px}
+.cat .best{position:absolute;top:10px;right:10px;font-size:.62rem;font-weight:800;color:var(--green)}
+.foot{text-align:center;color:var(--ink2);font-size:.72rem;font-weight:700;margin-top:18px}
+
+/* ---------- game screen ---------- */
+.g-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.g-back{width:38px;height:38px;border-radius:12px;flex:none}
+.pbar{flex:1;height:12px;background:var(--card2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--purple));
+  transition:width .5s cubic-bezier(.22,1,.36,1); box-shadow:0 0 8px rgba(59,130,246,.6)}
+.pcount{font-weight:800;font-size:.78rem;color:var(--ink2);white-space:nowrap}
+.g-stats{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.stat-chip{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+  padding:7px 12px;border-radius:13px;font-weight:800;font-size:.85rem;display:flex;align-items:center;gap:5px}
+.stat-chip .dim{color:var(--ink2);font-size:.72rem;font-weight:700}
+.hearts span{font-size:1rem;margin-right:2px;transition:all .3s}
+.hearts span.lost{filter:grayscale(1);opacity:.35;transform:scale(.85)}
+.spacer{flex:1}
+.timer{position:relative;width:52px;height:52px;flex:none}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .tbg{fill:none;stroke:var(--line);stroke-width:5}
+.timer .tarc{fill:none;stroke:var(--green);stroke-width:5;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:0;transition:stroke-dashoffset .1s linear, stroke .3s}
+.timer.warn .tarc{stroke:var(--yellow)}
+.timer.hot .tarc{stroke:var(--red)}
+.timer.hot{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:.95rem}
+
+.qcard{animation:pop .35s ease}
+.qmeta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.qtag{font-size:.68rem;font-weight:800;padding:5px 10px;border-radius:10px;letter-spacing:.4px;text-transform:uppercase}
+.qtag.cat{background:var(--chip-bg);color:var(--blue)}
+body.dark .qtag.cat{color:#93c5fd}
+.qtag.d0{background:rgba(34,197,94,.14);color:#16a34a}
+.qtag.d1{background:rgba(59,130,246,.13);color:#2563eb}
+body.dark .qtag.d1{color:#93c5fd}
+.qtag.d2{background:rgba(250,204,21,.16);color:#b45309}
+body.dark .qtag.d2{color:#fde047}
+.qtag.d3{background:rgba(239,68,68,.13);color:#ef4444}
+.qtext{font-size:1.28rem;font-weight:800;line-height:1.45;margin-bottom:18px}
+.qvisual{font-size:2.15rem;letter-spacing:.35em;text-align:center;margin:2px 0 16px;line-height:1.55;user-select:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.15))}
+.qword{font-size:1.5rem;font-weight:800;letter-spacing:.12em;text-align:center;margin:2px 0 16px}
+
+.opts{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.opt{display:flex;align-items:center;gap:12px;background:var(--opt-bg);border:2px solid var(--line);border-radius:18px;
+  padding:13px 14px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;width:100%;
+  transition:transform .12s ease, border-color .18s, background .18s, box-shadow .2s; box-shadow:0 4px 12px -6px rgba(60,70,140,.18)}
+.opt:not(:disabled):hover{transform:translateY(-2px);border-color:var(--blue)}
+.opt:not(:disabled):active{transform:scale(.97)}
+.opt .letter{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:.95rem;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));color:#fff;box-shadow:0 4px 10px -3px rgba(6,182,212,.5)}
+.opt .otxt{font-weight:700;font-size:1rem;line-height:1.35}
+.opt.sel{border-color:var(--purple);background:linear-gradient(120deg,rgba(139,92,246,.10),rgba(59,130,246,.10),transparent);box-shadow:0 8px 20px -8px rgba(139,92,246,.5)}
+.opt.sel .letter{background:linear-gradient(135deg,var(--purple),var(--blue));transform:scale(1.06)}
+.opt.ok{border-color:var(--green);background:rgba(34,197,94,.13);animation:okpop .4s ease}
+.opt.ok .letter{background:linear-gradient(135deg,#16a34a,#4ade80)}
+.opt.bad{border-color:var(--red);background:rgba(239,68,68,.12);animation:shake .45s ease}
+.opt.bad .letter{background:linear-gradient(135deg,#dc2626,#f87171)}
+.opt.dim{opacity:.55}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@keyframes okpop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+
+/* ---------- memorize overlay ---------- */
+.memview{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;
+  background:rgba(12,16,38,.55);backdrop-filter:blur(8px)}
+.memview.on{display:grid;animation:pop .3s ease}
+.mem-card{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);
+  padding:26px 22px;max-width:420px;width:100%;text-align:center;backdrop-filter:blur(16px)}
+.mem-card .mtitle{font-weight:900;font-size:1.05rem;margin-bottom:4px}
+.mem-card .mhint{color:var(--ink2);font-weight:700;font-size:.78rem;margin-bottom:18px}
+.mem-content{font-size:1.9rem;font-weight:800;letter-spacing:.18em;line-height:2;min-height:110px;display:grid;place-items:center;margin-bottom:18px;user-select:none}
+.mem-content.small{font-size:1.15rem;letter-spacing:.08em;line-height:1.9}
+.mem-ring{width:70px;height:70px;margin:0 auto 16px;position:relative}
+.mem-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mem-ring .mbg{fill:none;stroke:var(--line);stroke-width:5}
+.mem-ring .marc{fill:none;stroke:var(--cyan);stroke-width:5;stroke-linecap:round;stroke-dasharray:138.2;transition:stroke-dashoffset .1s linear}
+.mem-ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:1.15rem}
+
+/* ---------- feedback sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:70;display:none}
+.sheet-wrap.on{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(12,16,38,.5);backdrop-filter:blur(5px);animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:540px;margin:0 auto;max-height:86dvh;overflow-y:auto;
+  background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px 28px 0 0;
+  padding:20px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px -10px rgba(0,0,0,.35);
+  animation:slideup .38s cubic-bezier(.22,1,.36,1)}
+@keyframes slideup{from{transform:translateY(60%)}}
+.sheet .verdict{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.verdict .vi{width:56px;height:56px;flex:none;border-radius:18px;display:grid;place-items:center;font-size:1.9rem}
+.verdict.good .vi{background:rgba(34,197,94,.16);animation:okpop .5s ease}
+.verdict.bad .vi{background:rgba(239,68,68,.15);animation:shake .5s ease}
+.verdict h2{font-size:1.3rem}
+.verdict.good h2{color:#16a34a} body.dark .verdict.good h2{color:#4ade80}
+.verdict.bad h2{color:#ef4444}
+.verdict .vsub{color:var(--ink2);font-weight:700;font-size:.82rem}
+.explain{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;font-size:.9rem;line-height:1.55}
+.explain b{display:flex;align-items:center;gap:6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.explain.whyw b{color:#dc2626}
+.explain.whyc b{color:#16a34a}
+.explain.fact{background:linear-gradient(120deg,rgba(250,204,21,.14),rgba(34,197,94,.10));border-color:rgba(250,204,21,.35)}
+.explain.fact b{color:#b45309} body.dark .explain.fact b{color:#fde047}
+.gain-row{display:flex;gap:8px;margin:12px 0 16px;flex-wrap:wrap}
+.gain{background:var(--chip-bg);border-radius:12px;padding:8px 12px;font-weight:900;font-size:.85rem;display:flex;gap:5px;align-items:center;
+  animation:floatup .6s ease}
+.gain.coin{background:rgba(250,204,21,.16)}
+.gain.bonus{background:rgba(34,197,94,.14);color:#16a34a}
+@keyframes floatup{from{opacity:0;transform:translateY(12px)}}
+.xpfly{position:fixed;z-index:90;font-weight:900;pointer-events:none;animation:fly 1.1s ease forwards;font-size:1.05rem;color:var(--green);text-shadow:0 2px 8px rgba(0,0,0,.2)}
+@keyframes fly{from{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1;transform:translateY(-14px) scale(1.15)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+
+/* ---------- results ---------- */
+.res-hero{text-align:center;padding:26px 18px;background:linear-gradient(150deg,#4f6df5,#8b5cf6 55%,#06b6d4 130%);color:#fff;border:none;position:relative;overflow:hidden}
+.res-hero:before{content:"🎉";position:absolute;font-size:5rem;opacity:.16;left:-16px;top:-10px;transform:rotate(-14deg)}
+.res-score{font-size:3.2rem;font-weight:900;line-height:1;margin:8px 0 2px;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.res-rank{font-weight:900;font-size:1.05rem}
+.res-acc{font-size:.82rem;font-weight:700;opacity:.92}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.res-cell{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:13px;text-align:center}
+.res-cell .rv{font-size:1.35rem;font-weight:900}
+.res-cell .rl{font-size:.68rem;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
+.newbadges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.newbadge{background:linear-gradient(120deg,rgba(250,204,21,.25),rgba(250,204,21,.08));border:1px solid rgba(250,204,21,.5);
+  border-radius:14px;padding:8px 12px;font-weight:800;font-size:.78rem;animation:okpop .5s ease}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- badges modal ---------- */
+.modal{position:fixed;inset:0;z-index:80;display:none}
+.modal.on{display:block}
+.modal-bg{position:absolute;inset:0;background:rgba(12,16,38,.55);backdrop-filter:blur(5px)}
+.modal-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:82dvh;overflow-y:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:var(--shadow);animation:pop .3s ease}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.badge{border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center;background:var(--card2)}
+.badge .bicon{font-size:1.9rem;display:block;margin-bottom:6px}
+.badge .bname{font-weight:800;font-size:.8rem}
+.badge .bdesc{font-size:.66rem;color:var(--ink2);font-weight:700;margin-top:3px;line-height:1.35}
+.badge.locked{filter:grayscale(1);opacity:.45}
+
+/* toast + confetti */
+#toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(460px,92vw)}
+.toast{background:linear-gradient(120deg,#fbbf24,#f59e0b);color:#3b2f04;font-weight:800;padding:11px 18px;border-radius:16px;
+  box-shadow:0 12px 30px -8px rgba(245,158,11,.6);animation:toastin .4s cubic-bezier(.22,1,.36,1);font-size:.85rem;text-align:center}
+@keyframes toastin{from{opacity:0;transform:translateY(-24px) scale(.9)}}
+.toast.bye{animation:toastout .4s ease forwards}
+@keyframes toastout{to{opacity:0;transform:translateY(-24px) scale(.9)}}
+#confetti{position:fixed;inset:0;z-index:65;pointer-events:none}
+
+@media(min-width:460px){
+  .grid{grid-template-columns:1fr 1fr 1fr}
+  .qtext{font-size:1.4rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+
+<main class="app">
+  <!-- ============ HOME ============ -->
+  <section id="scr-home" class="screen on">
+    <div class="topbar">
+      <div class="logo"><span class="zap">⚡</span>BrainSpark</div>
+      <div class="top-actions">
+        <button class="iconbtn" id="btn-badges" title="Achievements">🏅</button>
+        <button class="iconbtn" id="btn-sound" title="Sound">🔊</button>
+        <button class="iconbtn" id="btn-dark" title="Dark mode">🌙</button>
+      </div>
+    </div>
+
+    <div class="card hero">
+      <div class="lvl-row">
+        <div class="lvlbadge">🧠</div>
+        <div>
+          <div class="lvl-name" id="h-lvlname">Level 1 · Curious Cub</div>
+          <div class="lvl-sub" id="h-xpsub">0 / 150 XP to next level</div>
+        </div>
+      </div>
+      <div class="xpbar"><i id="h-xpbar" style="width:0%"></i></div>
+      <div class="chips">
+        <div class="chip">🪙 <span id="h-coins">0</span></div>
+        <div class="chip">🔥 <span id="h-streak">0</span> day streak</div>
+        <div class="chip">🏅 <span id="h-badges">0/12</span></div>
+        <div class="chip">✅ <span id="h-solved">0</span> solved</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sect-title">🎮 Quick Play <small>10 questions per run</small></div>
+      <div class="seg" id="seg-dif">
+        <button data-d="mix" class="on">Mixed</button>
+        <button data-d="0">Easy</button>
+        <button data-d="1">Medium</button>
+        <button data-d="2">Hard</button>
+        <button data-d="3">Expert</button>
+      </div>
+      <button class="btn big" id="btn-quick">▶&nbsp; Start Brain Run
+        <span class="sub">RANDOM MIX · EARN XP & COINS</span>
+      </button>
+    </div>
+
+    <div class="sect-title">🗂️ Pick a Category <small>110 challenges</small></div>
+    <div class="grid" id="cat-grid"></div>
+    <div class="foot">Train your brain daily · share your score with friends 🚀</div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="scr-game" class="screen">
+    <div class="g-top">
+      <button class="iconbtn g-back" id="btn-quit">✕</button>
+      <div class="pbar"><i id="g-pbar"></i></div>
+      <div class="pcount" id="g-pcount">1/10</div>
+    </div>
+    <div class="g-stats">
+      <div class="stat-chip hearts" id="g-hearts"></div>
+      <div class="stat-chip">⭐ <span id="g-score">0</span> <span class="dim">pts</span></div>
+      <div class="stat-chip">🔥 <span id="g-rstreak">0</span><span class="dim">streak</span></div>
+      <div class="spacer"></div>
+      <div class="timer" id="g-timer">
+        <svg viewBox="0 0 44 44"><circle class="tbg" cx="22" cy="22" r="19"/><circle class="tarc" id="g-tarc" cx="22" cy="22" r="19"/></svg>
+        <span id="g-tnum">15</span>
+      </div>
+    </div>
+    <div class="card qcard" id="g-qcard">
+      <div class="qmeta" id="g-meta"></div>
+      <div class="qtext" id="g-qtext"></div>
+      <div class="qvisual" id="g-visual" style="display:none"></div>
+      <div class="opts" id="g-opts"></div>
+      <button class="btn" id="g-submit" disabled>Submit Answer</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="scr-result" class="screen">
+    <div class="card res-hero">
+      <div class="res-rank" id="r-rank">🌟 Brain Wizard</div>
+      <div class="res-score" id="r-score">0/10</div>
+      <div class="res-acc" id="r-acc">0% accuracy</div>
+    </div>
+    <div class="card">
+      <div class="res-grid">
+        <div class="res-cell"><div class="rv" id="r-correct">0</div><div class="rl">Correct</div></div>
+        <div class="res-cell"><div class="rv" id="r-best">0</div><div class="rl">Best streak</div></div>
+        <div class="res-cell"><div class="rv" id="r-xp">+0</div><div class="rl">XP earned</div></div>
+        <div class="res-cell"><div class="rv" id="r-coins">+0</div><div class="rl">Coins</div></div>
+      </div>
+      <div id="r-lvlup" style="display:none" class="explain fact" ></div>
+      <div class="newbadges" id="r-badges"></div>
+    </div>
+    <div class="row2">
+      <button class="btn green" id="r-again">🔁 Play Again</button>
+      <button class="btn ghost" id="r-home">🏠 Home</button>
+    </div>
+    <div style="height:10px"></div>
+    <button class="btn" id="r-share">📤 Share My Score<span class="sub">CHALLENGE YOUR FRIENDS!</span></button>
+  </section>
+</main>
+
+<!-- memorize overlay -->
+<div class="memview" id="memview">
+  <div class="mem-card">
+    <div class="mtitle">🃏 Memory Challenge</div>
+    <div class="mhint">Study this carefully — it will disappear!</div>
+    <div class="mem-content" id="mem-content"></div>
+    <div class="mem-ring">
+      <svg viewBox="0 0 52 52"><circle class="mbg" cx="26" cy="26" r="22"/><circle class="marc" id="mem-arc" cx="26" cy="26" r="22"/></svg>
+      <span id="mem-num">5</span>
+    </div>
+    <button class="btn" id="mem-done">Got it! 👍</button>
+  </div>
+</div>
+
+<!-- feedback sheet -->
+<div class="sheet-wrap" id="sheetwrap">
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="verdict" id="s-verdict">
+      <div class="vi" id="s-icon">✅</div>
+      <div><h2 id="s-title">Correct!</h2><div class="vsub" id="s-sub"></div></div>
+    </div>
+    <div class="explain whyw" id="s-whyw" style="display:none"><b>❌ Why your pick is wrong</b><div id="s-whyw-t"></div></div>
+    <div class="explain whyc"><b>✔️ The right answer</b><div id="s-whyc"></div></div>
+    <div class="explain fact"><b>💡 Learn something new</b><div id="s-fact"></div></div>
+    <div class="gain-row" id="s-gains"></div>
+    <button class="btn big" id="s-next">Next Question ➜</button>
+  </div>
+</div>
+
+<!-- badges modal -->
+<div class="modal" id="modal-badges">
+  <div class="modal-bg" id="modalbg"></div>
+  <div class="modal-card">
+    <div class="sect-title" style="margin-top:0">🏅 Achievements <small id="b-count">0/12 unlocked</small></div>
+    <div class="bgrid" id="b-grid"></div>
+    <div style="height:12px"></div>
+    <button class="btn ghost" id="b-close">Close</button>
+  </div>
+</div>
+<script>
+
+/* ===========================================================
+   BrainSpark Question Bank — 110 original challenges
+   Format: {id, cat, dif(0-3), q, v(optional visual), mem(optional),
+            o:[4 options], a:correct index, w:[wrong explanations; "" at correct],
+            c:correct explanation, f:fun fact}
+   =========================================================== */
+const QUESTIONS = [
+/* ---------- IQ TEST ---------- */
+{id:1,cat:"iq",dif:0,q:"Which word does NOT belong with the others?",
+o:["Apple","Banana","Carrot","Orange"],a:2,
+w:["Apples are sweet fruits that grow on trees — just like bananas and oranges.","Bananas are tropical fruits — they fit right in with apples and oranges.","","Oranges are citrus fruits, matching apples and bananas perfectly."],
+c:"Carrot is a root vegetable, while apple, banana, and orange are all fruits. Find the shared category, then spot the outsider.",
+f:"Botanically speaking, bananas are berries — but strawberries are not! Categories are often trickier than they look."},
+{id:2,cat:"iq",dif:0,q:"Book is to Reading as Fork is to ___?",
+o:["Drawing","Eating","Writing","Driving"],a:1,
+w:["You draw with a pencil or pen, never with a fork. The tool-to-purpose link fails.","","You write with a pen — a fork can't write anything.","Nobody drives with a fork. The relationship must match: object → its main use."],
+c:"A book's purpose is reading; a fork's purpose is eating. Analogies compare RELATIONSHIPS, not the objects themselves.",
+f:"Analogy puzzles measure relational reasoning — the same skill tested in famous IQ tests like Raven's Matrices."},
+{id:3,cat:"iq",dif:0,q:"Which is heavier: 1 kg of steel, 1 kg of feathers, or 1 kg of bricks?",
+o:["The steel","The feathers","The bricks","They all weigh the same"],a:3,
+w:["Steel FEELS heavier because it's dense, but one kilogram is one kilogram.","Feathers are fluffy and bulky, yet 1 kg of feathers is still exactly 1 kg.","Bricks are heavy objects, but you only have 1 kg of them here.",""],
+c:"Density tricks your intuition. All three weigh exactly 1 kg — weight and density are different things.",
+f:"A kilogram of feathers actually needs a MUCH bigger bag — physicists love this demo of mass vs. volume."},
+{id:4,cat:"iq",dif:1,q:"Mary's father has five daughters: Nana, Nene, Nini, Nono… Who is the fifth?",
+o:["Nunu","Mary","Nina","Nona"],a:1,
+w:["Nunu fits the vowel pattern a-e-i-o-u, but the pattern is a trap. Pattern-matching beats reading here!","","Nina sounds plausible but nothing in the riddle points to it.","Nona is just another invented name — the answer is hiding in the first two words."],
+c:"The riddle begins 'MARY'S father has five daughters' — if they're his daughters, one of them must be Mary herself!",
+f:"This riddle exploits 'functional fixedness': once your brain locks onto a pattern, it stops reading the question."},
+{id:5,cat:"iq",dif:1,q:"Some Bloops are Razzies, and ALL Razzies are Lazzies. Which must be true?",
+o:["All Bloops are Lazzies","Some Bloops are Lazzies","No Bloops are Lazzies","All Lazzies are Bloops"],a:1,
+w:["Only SOME Bloops are Razzies — the others might never touch Lazzie-land.","","The overlap between Razzies and Lazzies guarantees at least some Bloops are Lazzies, not none.","This flips the logic backwards: Lazzies could exist without any link to Bloops."],
+c:"The Bloops that ARE Razzies automatically qualify as Lazzies. So at least some Bloops are definitely Lazzies — a guaranteed conclusion.",
+f:"This is a syllogism, a logic form invented by Aristotle around 350 BC — and still used in IQ tests today."},
+{id:6,cat:"iq",dif:1,q:"How many months have AT LEAST 28 days?",
+o:["Only one","Two","Six","Twelve"],a:3,
+w:["That's the trap! February has exactly 28 days, but the question says 'at least' 28.","Two months never matches any real calendar math.","No — all twelve months clear the 28-day bar easily.",""],
+c:"Every single month contains at least 28 days — February is simply the only one that STOPS at 28 (or 29). Precise wording changes everything.",
+f:"IQ questions often test careful reading more than raw math: 'at least 28' vs 'exactly 28' flips the answer from 1 to 12."},
+{id:7,cat:"iq",dif:2,q:"A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. What does the ball cost?",
+o:["10 cents","5 cents","1 cent","15 cents"],a:1,
+w:["The gut answer! But then the bat would be $1.10, making the total $1.20 — too much.","","At 1¢, the bat is $1.01 and the total is only $1.02. Close, but 8 cents short.","At 15¢, the bat would be $1.15 and the total $1.30 — way over."],
+c:"Ball = 5¢, bat = $1.05. Total: $1.10, and $1.05 is exactly $1.00 more than 5¢. Always TEST the tempting answer before trusting it.",
+f:"Over 50% of students at top universities answer 10¢. This is the famous Cognitive Reflection Test by psychologist Shane Frederick."},
+{id:8,cat:"iq",dif:2,q:"Lily pads double in area every day. On day 30 the lake is fully covered. On which day was it HALF covered?",
+o:["Day 15","Day 29","Day 20","Day 28"],a:1,
+w:["Halving the days feels logical but assumes linear growth — lily pads grow exponentially.","","20 is just a guess in the middle — doubling outruns middle-of-the-road thinking.","Day 28 would be only one quarter covered (half of half)."],
+c:"If the pads DOUBLE every day, then yesterday there was half of today's amount. Full on day 30 means half on day 29.",
+f:"Exponential growth fools everyone — the same math explains viral videos, pandemics, and why compound interest is so powerful."},
+{id:9,cat:"iq",dif:2,q:"Unscramble CIFAIPC. The word names a ___?",
+o:["Country","Ocean","Animal","City"],a:1,
+w:["No country hides in those seven letters — try sounding out the letters instead.","","No creature matches these letters, but try counting the C's and spotting 'PAC'.","CIFAIPC has no famous city inside it — think bigger, think water."],
+c:"CIFAIPC rearranges into PACIFIC — the Pacific Ocean. Tip: hunt for known chunks like 'PAC' or 'IF' and build outward.",
+f:"The Pacific Ocean covers about one-third of Earth's entire surface — larger than ALL the land on the planet combined."},
+{id:10,cat:"iq",dif:3,q:"If 5 machines take 5 minutes to make 5 gadgets, how long do 100 machines need to make 100 gadgets?",
+o:["100 minutes","20 minutes","5 minutes","50 minutes"],a:2,
+w:["More gadgets feel like more time, but each machine still handles only one gadget.","Dividing by 5 treats it as linear scaling — the machines work in parallel, not in sequence.","","50 minutes is random scaling — time doesn't shrink just because you have more machines."],
+c:"One machine makes one gadget in 5 minutes. With 100 machines working SIMULTANEOUSLY, 100 gadgets still take exactly 5 minutes.",
+f:"This is another Cognitive Reflection Test classic — our brains confuse 'more output' with 'more time required'."},
+{id:11,cat:"iq",dif:3,q:"What comes next?  1 → 11 → 21 → 1211 → 111221 → ?",
+o:["312211","122113","211231","131122"],a:0,
+w:["","122113 misreads the groups — read the digits LEFT to RIGHT in order.","211231 counts the digits but scrambles their order.","That's a shuffled count — 111221 breaks into THREE 1s, two 2s, then one 1, exactly in that order."],
+c:"This is the 'look-and-say' sequence: read each term aloud. 111221 = 'three 1s, two 2s, one 1' → 312211. Describe, don't add!",
+f:"Mathematician John Conway proved every look-and-say sequence breaks into 92 'atomic' elements — and named them after real chemical elements!"},
+
+/* ---------- LOGIC PUZZLES ---------- */
+{id:12,cat:"logic",dif:0,q:"All cats have tails. Luna is a cat. What MUST be true?",
+o:["Luna has a tail","Luna might have a tail","Luna has no tail","Nobody can tell"],a:0,
+w:["","The word 'ALL' leaves no room for 'might' — deduction gives certainty here.","This contradicts the rule: every cat has a tail, and Luna is a cat.","Logic lets you be 100% sure — the premises guarantee the conclusion."],
+c:"'All cats' includes Luna. This is DEDUCTION: if the premises are true, the conclusion is guaranteed. No probability needed.",
+f:"Deductive reasoning is the purest logic — it's how math proofs and detective cases are built, step by certain step."},
+{id:13,cat:"logic",dif:0,q:"The day BEFORE yesterday was Saturday. What day is it today?",
+o:["Monday","Sunday","Tuesday","Wednesday"],a:0,
+w:["","If yesterday were Saturday, today would be Sunday — but it was the day BEFORE yesterday. Go one step further.","Counting two days forward from Saturday gives Monday — Tuesday overshoots by one.","Wednesday counts three full days past Saturday — one step too far."],
+c:"Work backwards in steps: day before yesterday = Saturday → yesterday = Sunday → today = MONDAY. Count each step on your fingers!",
+f:"Time puzzles train 'working memory updating' — even professional logicians count such chains on their fingers."},
+{id:14,cat:"logic",dif:0,q:"A man looks at a portrait: 'Brothers and sisters I have none, but that man's father is my father's son.' Who is in the portrait?",
+o:["The man himself","His son","His father","His nephew"],a:1,
+w:["He's looking at a portrait of someone whose father is his own son — not a mirror.","","His father can't be 'my father's son' — that's a generation lower, not higher.","He has no siblings at all, so a nephew is impossible."],
+c:"He has no brothers, so 'my father's son' must be THE MAN HIMSELF. Therefore the portrait shows a person whose father is him — his son.",
+f:"This riddle dates back to 19th-century England and teaches perspective-taking: rewrite 'my father's son' as 'me' and the puzzle melts away."},
+{id:15,cat:"logic",dif:1,q:"A knight always tells the truth; a knave always lies. One of them says: 'We are BOTH knaves.' What are they?",
+o:["Speaker is the knight","Speaker is the knave, the other is the knight","Both are knights","Both are knaves"],a:1,
+w:["A knight could never say 'we are both knaves' — it would be a false statement, and knights can't lie.","","Two knights can't exist while one claims they're both knaves — that would be a lie.","If both were knaves, the statement would be TRUE — but knaves can only lie. Contradiction!"],
+c:"The speaker must be a knave (a truth-teller couldn't say that). Since knaves lie, 'we are both knaves' is false — so the OTHER person is a knight.",
+f:"Knights-and-knaves puzzles were popularized by logician Raymond Smullyan in the 1970s to teach formal logic."},
+{id:16,cat:"logic",dif:1,q:"If the day AFTER tomorrow is Friday, what day was yesterday?",
+o:["Monday","Tuesday","Sunday","Wednesday"],a:1,
+w:["Monday counts one day too few — walk the chain forward and backward carefully.","","Sunday would make tomorrow Monday... nowhere near Friday.","Wednesday is TODAY, not yesterday — one step too many."],
+c:"Work backwards: day after tomorrow = Friday → tomorrow = Thursday → today = Wednesday → yesterday = TUESDAY.",
+f:"Chaining puzzles like this strengthen sequential reasoning — the same skill used to debug code and plan projects."},
+{id:17,cat:"logic",dif:1,q:"You have exactly TWO US coins that add up to 30 cents. One of them is NOT a nickel. What are the coins?",
+o:["A dime and two nickels","A quarter and a nickel","A quarter and a dime","Two fifteen-cent coins"],a:1,
+w:["That's three coins (and only 20 cents) — the puzzle says exactly two coins totaling 30.","","A quarter and a dime add to 35 cents, not 30.","US fifteen-cent coins haven't existed since 1857 — and you'd never find two in your pocket."],
+c:"Only ONE coin is not a nickel — the QUARTER. The other one IS a nickel. 25¢ + 5¢ = 30¢. The wording never said 'neither is a nickel'!",
+f:"This riddle banks on presupposition — your brain quietly upgrades 'one is not' to 'neither is'. Lawyers and debaters train to catch exactly this."},
+{id:18,cat:"logic",dif:2,q:"You're running a race and you pass the person in 2nd place. What place are you in now?",
+o:["1st place","2nd place","3rd place","Last place"],a:1,
+w:["Passing the 2nd-place runner does NOT put you first — you never passed the leader.","","You were behind 2nd place, so you were 3rd — after passing, you move up, not down.","Overtaking someone always moves you UP the ranking, never to the back."],
+c:"You take over the position of the runner you pass — 2nd place. The leader is still ahead of you.",
+f:"Most people answer '1st' instantly. Slow, deliberate checking (System 2 thinking) beats fast intuition on trick questions."},
+{id:19,cat:"logic",dif:2,q:"A farmer must carry a fox, a chicken, and corn across a river. The boat holds the farmer + ONE item. Alone together, the fox eats the chicken and the chicken eats the corn. Who crosses FIRST?",
+o:["The fox","The corn","The chicken","It's impossible"],a:2,
+w:["If the fox goes first, the chicken is left alone with the corn — goodbye corn!","If the corn goes first, the fox stays behind with the chicken — goodbye chicken!","","It IS solvable — in exactly 7 crossings. Try starting with the item in the middle of the food chain."],
+c:"Take the CHICKEN first (the fox won't eat the corn). Then shuttle: bring fox over, take chicken back, take corn over, return for the chicken.",
+f:"This puzzle is over 1,000 years old — it appears in a 9th-century manuscript by the scholar Alcuin of York."},
+{id:20,cat:"logic",dif:2,q:"A man pushes his car up to a hotel and immediately shouts, 'I'm bankrupt!' What is happening?",
+o:["His car broke down","He owes hotel rent","He's playing Monopoly","He's sleepwalking"],a:2,
+w:["No breakdown is mentioned — the story punishes assumptions.","Real hotels don't bankrupt guests the instant they arrive — reframe the scene.","","Nothing suggests sleepwalking; the clue is 'pushes his car', which is odd for real life."],
+c:"He's playing MONOPOLY — pushing his car token along the board and landing on a hotel he can't afford. Every weird detail fits the game.",
+f:"Lateral-thinking puzzles like this break 'frame blindness' — the facts are all true, but the story's framing misleads you."},
+{id:21,cat:"logic",dif:3,q:"Knights tell truth, knaves lie. A says: 'B is a knave.' B says: 'A and I are opposite types.' What are they?",
+o:["A is knight, B is knave","A is knave, B is knight","Both are knaves","Both are knights"],a:1,
+w:["If A were a knight, B would be a knave — but then B's claim of being opposites would be TRUE, and knaves can't say true things. Contradiction!","","If both were knaves, A's statement would be true (B really is a knave) — impossible, knaves must lie.","If both were knights, B's claim of being opposites would be false — knights never say false things."],
+c:"Assume A is a knave: then 'B is a knave' is false, so B is a knight. B truthfully says they're opposites — fully consistent! Testing assumptions one by one is the key skill.",
+f:"Trying each case until one fits is called 'proof by cases' — the exact technique behind many math theorems and chess engines."},
+{id:22,cat:"logic",dif:3,q:"EXACTLY ONE of these four statements is true. Which one?",
+o:["Exactly ONE of these four is true","Exactly TWO of these are true","Exactly THREE of these are true","ALL FOUR of these are true"],a:0,
+w:["","If 'two' were the true one, only one statement would actually be true — instantly contradicting the claim of two!","Only one statement may be true, so 'three are true' disqualifies itself.","If ALL were true, then 'exactly one is true' would be true as well — and four-true smashes the one-true rule."],
+c:"Only option A survives: if exactly one statement is true, then statements B, C, and D are all false — which is perfectly consistent. Every other option contradicts the 'exactly one' rule.",
+f:"Self-referential statements like this led Kurt Gödel to his famous incompleteness theorems — some truths can never be proven inside their own system."},
+
+/* ---------- PATTERN RECOGNITION ---------- */
+{id:23,cat:"pattern",dif:0,v:"🔵 🔴 🔵 🔴 🔵 ﹖",q:"Which symbol comes next in the pattern?",
+o:["🔵","🔴","🟢","🟡"],a:1,
+w:["Blue would repeat the color twice — this strict ABAB pattern never doubles a color.","","Green never appears anywhere in the pattern — don't invent new symbols!","Yellow is also brand-new. Patterns only use what's already shown, unless a rule says otherwise."],
+c:"The pattern alternates blue, red, blue, red — a simple ABAB rhythm. After blue always comes red.",
+f:"ABAB alternation is the first pattern babies learn to spot — pattern detection is one of the brain's most basic superpowers."},
+{id:24,cat:"pattern",dif:0,v:"▲ ▲ ▼  ▲ ▲ ▼  ▲ ﹖",q:"Which symbol is missing at the end?",
+o:["▼","▲","●","■"],a:1,
+w:["▼ often ends each trio, but the pattern is two ups THEN a down — position 8 is still an up.","","● never appears in the sequence — the rule only uses triangles.","■ never appears either. Stick to the alphabet of symbols the pattern uses."],
+c:"The pattern is ▲▲▼ repeating: up, up, down. Position 7 started a new trio at ▲, so position 8 must also be ▲.",
+f:"Grouping items into repeating chunks ('chunking') is how chess masters and speed-readers process huge patterns fast."},
+{id:25,cat:"pattern",dif:0,v:"A → C → E → G → ﹖",q:"Which letter comes next?",
+o:["H","I","J","K"],a:1,
+w:["H is only one step after G — this pattern always skips a letter.","","J is three letters after G — one hop too far for a +2 pattern.","K needs a +4 jump from G; the rule is a steady skip of one letter each time."],
+c:"Each letter jumps forward by 2 in the alphabet: A→C→E→G→I. When stuck on letters, count positions: 1, 3, 5, 7, 9.",
+f:"Assigning numbers to letters (A1Z26) is the single most useful trick for cracking letter patterns and codes."},
+{id:26,cat:"pattern",dif:1,v:"○   ●   ○○   ●●   ○○○   ﹖",q:"Which group comes next?",
+o:["○○","●●●●","○○○○","●●●"],a:3,
+w:["○○ shrinks the count — every new group adds one more symbol, never removes.","Four filled circles skips ahead — the counts climb one step at a time: 1, 2, 3.","An open ○○○○ resets the count — but the count must INCREASE to match the 1-2-3 climb.",""],
+c:"Two interleaved rules: the symbol alternates ○, ●, ○, ●…, while the COUNT climbs 1, 1, 2, 2, 3, 3. After ○○○ comes ●●●.",
+f:"Real IQ patterns often weave two rules together. Solve them separately (color? count? shape?), then recombine."},
+{id:27,cat:"pattern",dif:1,v:"Z → X → V → T → ﹖",q:"Which letter comes next?",
+o:["S","R","Q","P"],a:1,
+w:["S is only one step back — this pattern leaps two letters each time.","","Q is a −3 step from T; the sequence steps back by exactly two.","P would be a −4 fall — keep the rhythm constant."],
+c:"Count backwards by twos: Z(26) → X(24) → V(22) → T(20) → R(18). Alphabet positions turn mystery into simple arithmetic.",
+f:"Patterns can move in either direction — always check backwards and forwards before deciding there's no rule."},
+{id:28,cat:"pattern",dif:1,v:"↑ → ↓ ← ↑ → ﹖",q:"Which direction comes next?",
+o:["←","↓","→","↑"],a:2,
+w:["← is a U-turn — rotation continues spinning, it doesn't reverse.","↓ skips a quarter-turn. The arrow rotates one steady 90° step at a time.","","↑ would restart the cycle one step early — we've only just passed ↑."],
+c:"The arrow spins 90° clockwise each step: up, right, down, left, up, right… After the second ↑ must come →.",
+f:"Rotational sequences appear everywhere — clock hands, seasons, game turns. Spot the fixed step size and you've cracked it."},
+{id:29,cat:"pattern",dif:2,v:"2, 3, 5, 7, 11, ﹖",q:"Which number comes next?",
+o:["12","13","14","15"],a:1,
+w:["+1 feels tempting after 11, but the gaps here are 1, 2, 2, 4 — no simple addition rule.","","14 and 15 are even or divisible — but every number listed refuses division by anything except 1 and itself.","15 = 3 × 5, so it fails the membership test for this very exclusive club."],
+c:"These are PRIME NUMBERS in order — numbers divisible only by 1 and themselves. After 11 comes 13.",
+f:"Primes are the 'atoms' of arithmetic: every whole number is built by multiplying primes. Your bank password is protected by giant primes!"},
+{id:30,cat:"pattern",dif:2,v:"AA → BD → CI → DP → ﹖",q:"Which pair completes the sequence?",
+o:["EY","FU","EV","DX"],a:0,
+w:["","F jumps two first-letters from D — the first letters climb A, B, C, D, so next is E.","The first letter E is right, but the second letters rise +3, +5, +7 — the jump grows by 2 each time, landing on Y, not V.","Going back to D breaks the A-B-C-D climb in the first position."],
+c:"Two rules at once: first letters climb A→B→C→D→E. Second letters leap +3, +5, +7, +9: A→D→I→P→Y. Combine them: EY.",
+f:"Multi-track sequences train 'parallel processing' of rules — a core skill in music, math, and programming."},
+{id:31,cat:"pattern",dif:2,v:"♠ ♥ ♠♠ ♥♥ ♠♠♠ ﹖",q:"What completes the pattern?",
+o:["♥","♠♠♠♠","♥♥♥","♠♥"],a:2,
+w:["A single ♥ resets the count — but the counter only goes UP here: 1, 1, 2, 2, 3…","Four spades skips a stage — each suit appears its count twice before growing.","","Mixed ♠♥ never occurs — every group is one repeated suit."],
+c:"The suit alternates spade-heart, and the count pairs up: 1, 1, 2, 2, 3, … After ♠♠♠ the matching trio is ♥♥♥.",
+f:"Spotting 'paired growth' (1,1,2,2,3,3) is a classic aptitude-test skill — look for WHERE counts change and where they hold."},
+{id:32,cat:"pattern",dif:3,v:"O, T, T, F, F, S, S, ﹖",q:"Which letter comes next in this sneaky sequence?",
+o:["N","E","T","O"],a:1,
+w:["N would fit 'Nine', but we haven't reached eight yet (the double S = Six, Seven).","","T was third position (Three) — each letter only introduces its own number once.","O already started the sequence — no looping back to One."],
+c:"These are the first letters of the counting numbers: One, Two, Three, Four, Five, Six, Seven… so EIGHT → E. Numbers hide in plain sight!",
+f:"When a sequence looks random, ask: 'What else counts in order?' — months, planets, rainbow colors. Sequences love disguises."},
+{id:33,cat:"pattern",dif:3,v:"2 · 4 · 8\n3 · 9 · 27\n4 · 16 · ﹖",q:"Find the missing number in this grid.",
+o:["32","48","64","24"],a:2,
+w:["32 doubles 16 once, but row 3 multiplies by FOUR each step, not two.","48 triples — that's row 2's rule. Each row has its own multiplier.","","24 would barely grow from 16 — each row rises fast, multiplying again and again."],
+c:"Read each ROW: row 1 multiplies by 2 (2→4→8), row 2 by 3 (3→9→27), row 3 by 4 (4→16→64). The row number sits hidden inside its first cell!",
+f:"Matrix puzzles like this appear in Raven's Progressive Matrices — the most respected culture-fair IQ test in the world."},
+
+/* ---------- MEMORY CHALLENGES ---------- */
+{id:34,cat:"memory",dif:0,mem:"🍎   🚗   🌟   🐱",mt:5,q:"Which item was NOT in the set you just saw?",
+o:["🍎 Apple","🌟 Star","🍕 Pizza","🐱 Cat"],a:2,
+w:["The apple was first in the line — first and last items stick best in memory (the serial-position effect).","The star sat in the middle of the row.","","The cat closed the row — endings are usually the easiest to recall."],
+c:"Pizza was never shown. The sequence was apple, car, star, cat — no food except the apple.",
+f:"We recall first items (primacy) and last items (recency) best — the middle is the danger zone. Study tip: put hard facts at the start and end!"},
+{id:35,cat:"memory",dif:0,mem:"7  –  2  –  9  –  4",mt:4,q:"What was the THIRD number in the sequence?",
+o:["2","9","7","4"],a:1,
+w:["2 was in second position, not third — it sits between 7 and 9.","","7 led the sequence — it was first.","4 closed the sequence — it was last."],
+c:"The order was 7 → 2 → 9 → 4, making 9 third. Reciting positions ('first is 7, second is 2…') anchors each item to a slot.",
+f:"Position tagging is a real memory-athlete trick: give every item an address and recall becomes a walk down a street."},
+{id:36,cat:"memory",dif:0,mem:"🔴   🟢   🔵",mt:4,q:"Which color was in the MIDDLE?",
+o:["Red","Blue","Green","Yellow"],a:2,
+w:["Red opened the row — middles are sandwiched, leaders are not.","Blue was last in line.","","Yellow never appeared at all — the whole set was red, green, blue."],
+c:"The order was red → GREEN → blue. With three items, the middle one is literally the sandwich filling — second of three.",
+f:"RGB (red, green, blue) are the three primary colors of light — every pixel on your screen mixes just these three!"},
+{id:37,cat:"memory",dif:1,mem:"CAT  •  RIVER  •  CLOCK  •  APPLE  •  TRAIN",mt:6,q:"Which of these words appeared in the list?",
+o:["CLOUD","CLOCK","CLIMB","CLOVER"],a:1,
+w:["CLOUD rhymes with the memory of 'C-words' but never appeared — a classic false-memory lure.","","CLIMB is a tempting near-match — plausibility is exactly how false memories form.","CLOVER shares the C-L-O start but was never on the list."],
+c:"CLOCK was the third word. The decoys all start with CL- to test PRECISION of memory, not just vibes — recall the exact ending letters.",
+f:"Psychologist Elizabeth Loftus showed how easily similar fake details become 'memories' — eyewitnesses can misremember with total confidence."},
+{id:38,cat:"memory",dif:1,mem:"38    15    62    47    29",mt:6,q:"What was the LARGEST number shown?",
+o:["47","68","62","56"],a:2,
+w:["47 was present, but one number clearly stood taller — scan for the biggest tens digit first.","68 was never shown — it copies the 6 and 8 digits from real items to fool you.","","56 is another Frankenstein decoy: real digits, wrong number."],
+c:"62 was the biggest. Quick strategy: compare tens digits first (3, 1, 6, 4, 2) — the 6 wins instantly, no need to memorize everything.",
+f:"Comparing by 'highest place value first' is mental math's greatest shortcut — estimation beats memorization under time pressure."},
+{id:39,cat:"memory",dif:1,mem:"● Red circle   ▲ Blue triangle\n■ Green square   ★ Yellow star",mt:7,q:"Which shape was BLUE?",
+o:["Circle","Triangle","Square","Star"],a:1,
+w:["The circle was RED — colors are shuffled on purpose so guessing 'first item' fails.","","The square was green, the freshwater color.","The star shone yellow, not blue."],
+c:"The BLUE shape was the TRIANGLE (▲). Pairing tricks help: imagine a blue triangle wearing sunglasses, looking cool.",
+f:"Weird, vivid mental images glue facts together — this 'elaborative encoding' can double recall in memory studies."},
+{id:40,cat:"memory",dif:2,mem:"BIRD  •  PLANET  •  SKY  •  TREE  •  OCEAN",mt:7,q:"How many of the words had EXACTLY 4 letters?",
+o:["1","3","2","4"],a:2,
+w:["Look again — two short words share the same 4-letter length.","Three is one too many — SKY is only 3 letters tall.","","Four words can't be 4 letters each here — PLANET (6) and OCEAN (5) are both longer."],
+c:"BIRD (4) and TREE (4) — exactly TWO words. SKY has 3, OCEAN has 5, PLANET has 6. Counting letters on the fly is a great working-memory workout.",
+f:"Working memory holds about 4 chunks at once — transforming words into a count is exactly how we 'compress' information."},
+{id:41,cat:"memory",dif:2,mem:"5 – 8 – 1 – 7 – 3 – 6",mt:6,q:"Which number came IMMEDIATELY after the 7?",
+o:["6","3","1","9"],a:1,
+w:["6 was the FINAL number, two spots after 7.","","1 was BEFORE the 7, not after.","9 was in a previous question perhaps — but never in this list!"],
+c:"The chain ran 5-8-1-7-3-6, so 3 followed 7. Linking neighbors ('7 leads to 3') turns a fragile list into a sturdy chain.",
+f:"Memory champions memorize decks of cards by chaining pairs into mini-stories — links beat lonely facts every time."},
+{id:42,cat:"memory",dif:2,mem:"🐶   🐘   🐵   🦁",mt:6,q:"Which animal stood BETWEEN the elephant and the lion?",
+o:["🐶 Dog","🐵 Monkey","🐘 Elephant","🦁 Lion"],a:1,
+w:["The dog guarded the very front of the line, before the elephant.","","The elephant is one of the two bookends in this question — it can't be between itself and the lion!","The lion was the other bookend, at the far right."],
+c:"Dog → Elephant → MONKEY → Lion. Between two landmarks sits the middle traveler: the monkey.",
+f:"Relative-position questions ('who's between X and Y?') build spatial working memory — the same skill used to read maps and follow directions."},
+{id:43,cat:"memory",dif:3,mem:"K7   •   M2   •   X9   •   P4",mt:7,q:"Which pair appeared EXACTLY as shown?",
+o:["X3","M2","P2","K9"],a:1,
+w:["The X-pair was X9, not X3 — near-misses are memory's favorite trap.","","P teamed up with 4, not 2 — the 2 belonged to M.","K partnered with 7 — this option swaps the digits of two real pairs."],
+c:"M2 is exact. The decoys recombine real letters with wrong numbers — always bind features ('M owns the 2'), not just remember loose parts.",
+f:"Binding separate features into one object (letter + number) uses your brain's 'episodic buffer' — and it's trainable with practice."},
+{id:44,cat:"memory",dif:3,mem:"PIANO  •  GUITAR  •  DRUM  •  POTATO  •  VIOLIN  •  FLUTE",mt:8,q:"One word did NOT fit the theme of the others. Which word was the odd one out?",
+o:["Drum","Potato","Flute","Guitar"],a:1,
+w:["The drum is a percussion instrument — it belongs to the instrument family just fine.","","The flute is a wind instrument — different family, same musical house.","The guitar is a string instrument, right at home with the violin and piano."],
+c:"POTATO crashed the band — every other word is a musical instrument. Doing two jobs at once (memorize + categorize) forces deeper encoding.",
+f:"Processing meaning while memorizing (dual coding) creates far stronger memories than rote repetition — your brain loves extra hooks."},
+
+/* ---------- NUMBER SEQUENCES ---------- */
+{id:45,cat:"number",dif:0,v:"2, 4, 6, 8, ﹖",q:"What comes next?",
+o:["9","11","10","12"],a:2,
+w:["9 breaks the rhythm — every step here adds the same amount.","11 jumps by 3 after 8 — the steps must stay consistent.","","12 skips a number — add, don't leap."],
+c:"Each number grows by 2 (the even numbers). 8 + 2 = 10. Constant-step checks are your first tool on any sequence.",
+f:"Constant-step sequences are called 'arithmetic' — from the Greek word for number, arithmos."},
+{id:46,cat:"number",dif:0,v:"5, 10, 15, 20, ﹖",q:"What comes next?",
+o:["22","25","24","30"],a:1,
+w:["22 adds only 2 — but every jump so far added 5.","","24 adds 4 — close, but the rule is always +5.","30 would skip 25 entirely — sequences don't teleport over terms."],
+c:"Counting by fives: 5, 10, 15, 20, 25. It's the 5-times table in disguise!",
+f:"Skip-counting is how cashiers count change fast — and it's the foundation of multiplication tables."},
+{id:47,cat:"number",dif:0,v:"100, 90, 80, 70, ﹖",q:"What comes next?",
+o:["55","50","65","60"],a:3,
+w:["55 subtracts 15 — but this countdown moves in tidy tens.","50 skips a step — the rule says minus ten, not minus twenty.","65 subtracts 5 — too gentle for this countdown.",""],
+c:"The countdown drops by 10 each time: 70 − 10 = 60. Sequences can march backward too.",
+f:"Countdowns are reverse arithmetic sequences — rocket launches and oven timers both run on them."},
+{id:48,cat:"number",dif:1,v:"3, 6, 12, 24, ﹖",q:"What comes next?",
+o:["36","48","46","30"],a:1,
+w:["36 adds 12 — but this sequence doesn't add, it multiplies.","","46 adds 22 — check whether growth is by + or ×.","30 adds a flat 6 — the jumps here are far bigger than that."],
+c:"Each term DOUBLES: 3→6→12→24→48. When steps grow faster and faster, test multiplication instead of addition.",
+f:"Geometric (doubling) sequences rule nature: bacteria colonies, crystal growth, and that wheat-and-chessboard legend."},
+{id:49,cat:"number",dif:1,v:"1, 1, 2, 3, 5, 8, ﹖",q:"What comes next?",
+o:["11","12","13","10"],a:2,
+w:["11 adds 3 to 8 — but build each term from the two before it.","12 would need 8 + 4 — there's no 4 to draw from.","","10 adds 2 — too small for the growth this sequence has reached."],
+c:"This is the FIBONACCI sequence: each term is the sum of the previous two. 5 + 8 = 13.",
+f:"Fibonacci numbers bloom everywhere: sunflower spirals, pinecones, and hurricanes all follow this pattern!"},
+{id:50,cat:"number",dif:1,v:"81, 27, 9, 3, ﹖",q:"What comes next?",
+o:["0","3","1","2"],a:2,
+w:["0 would mean subtracting 3 — but the terms shrink by DIVISION, not subtraction.","3 repeats the previous term — the sequence keeps shrinking.","","2 halves 3 roughly — the rule is exact: divide by 3."],
+c:"Each term is divided by 3: 81→27→9→3→1. Division sequences shrink toward smaller values, just like doubling grows.",
+f:"81, 27, 9, 3, 1 are all powers of 3 (3⁴, 3³, 3², 3¹, 3⁰). Anything to the power of 0 equals 1!"},
+{id:51,cat:"number",dif:2,v:"2, 3, 5, 9, 17, ﹖",q:"What comes next?",
+o:["34","31","33","25"],a:2,
+w:["34 doubles 17 — but don't forget the −1 hiding beside the doubling.","31 adds 14 — extend the pattern of differences and it falls short.","","25 only adds 8 — the gaps double every step, they don't stay flat."],
+c:"Watch the differences: +1, +2, +4, +8 — they double! The next gap is +16, so 17 + 16 = 33. (Same rule as ×2 − 1.)",
+f:"Studying the DIFFERENCES between terms cracks most sequences — when gaps form their own pattern, you've struck gold."},
+{id:52,cat:"number",dif:2,v:"1, 4, 9, 16, 25, ﹖",q:"What comes next?",
+o:["30","35","49","36"],a:3,
+w:["30 just adds 5 — differences here grow by 2 each time: +3, +5, +7, +9.","35 follows a +5 rule instead of the growing-gap rule.","49 is 7², a valid square — but it belongs two positions later (after 6²).",""],
+c:"These are perfect squares: 1², 2², 3², 4², 5² — so next is 6² = 36. Recognizing famous number families pays off fast!",
+f:"The gaps between consecutive squares always grow by 2 (3, 5, 7, 9, 11…) — beautiful, and provable with simple algebra."},
+{id:53,cat:"number",dif:2,v:"7, 14, 13, 26, 25, ﹖",q:"What comes next?",
+o:["50","24","49","52"],a:0,
+w:["","24 BACKtracks (25 − 1) — but it's the doubling's turn now.","49 adds 24 — this sequence alternates two operations, not one big addition.","52 adds 27 — there's no +27 rule hiding anywhere in the chain."],
+c:"The operations alternate ×2, −1, ×2, −1: 7→14→13→26→25→50. After the −1 step, doubling comes next.",
+f:"Zigzag sequences teach you to check pairs of steps, not single steps — alternating patterns hide between the lines."},
+{id:54,cat:"number",dif:3,v:"1, 1, 2, 4, 7, 13, ﹖",q:"What comes next?",
+o:["20","24","22","17"],a:1,
+w:["20 adds 7 — this sequence builds from the last THREE terms, not the last gap.","","22 sums only two neighbors (13 + 9?) — gather all three: 4, 7, 13.","17 adds 4 — remember the shake: this is Fibonacci's bigger cousin."],
+c:"This is the TRIBONACCI sequence — each term sums the previous THREE: 4 + 7 + 13 = 24. Fibonacci with extra help!",
+f:"Tribonacci numbers appear in the geometry of special spirals called 'snail shells' studied by mathematicians in the 1960s."},
+{id:55,cat:"number",dif:3,v:"2, 12, 36, 80, 150, ﹖",q:"What comes next? (Hint: think cubes!)",
+o:["240","252","256","216"],a:1,
+w:["240 tries to keep a ×2 habit — growth here is powered by cubes, not doubling.","","256 is 4⁴ — pretty, but wrong formula for this family.","216 is just 6³ — you forgot to add its partner, 6²."],
+c:"Each term is n³ + n²: 1+1=2, 8+4=12, 27+9=36, 64+16=80, 125+25=150 — so 6³ + 6² = 216 + 36 = 252. When nothing fits, test powers!",
+f:"The ultimate sequence motto: if +, −, × fail, try squaring and cubing the positions 1, 2, 3… Almost every puzzle surrenders eventually."},
+
+/* ---------- VISUAL REASONING ---------- */
+{id:56,cat:"visual",dif:0,v:"⚪ ⚪ ⬜ ⚪ ⚪",q:"Which position holds the DIFFERENT shape?",
+o:["1st","3rd","5th","2nd"],a:1,
+w:["Position 1 is a circle like most of the row — scan for the one with corners.","","Position 5 matches the majority — four shapes agree, one disagrees.","Position 2 is another friendly circle, same as 1, 4, and 5."],
+c:"The 3rd shape is a SQUARE among circles. The trick to 'odd one out' is comparing features one at a time: shape first, then color, then size.",
+f:"Your visual cortex finds odd items in about 200 milliseconds — attention puzzles sharpen this 'pop-out' radar."},
+{id:57,cat:"visual",dif:0,v:"↑  ⟳90°",q:"An arrow pointing UP rotates 90° clockwise. Which way does it point now?",
+o:["Left","Right","Down","Up"],a:1,
+w:["Left is 90° COUNTER-clockwise — read the direction word carefully.","","Down would be a 180° half-turn, not a quarter.","Up means no rotation happened at all."],
+c:"Clockwise is the direction clock hands travel: up → right → down → left. One quarter-turn from up lands on RIGHT.",
+f:"Mental rotation ability predicts skill in engineering, surgery, and even parking cars — and it improves fast with practice."},
+{id:58,cat:"visual",dif:0,q:"Which word looks EXACTLY the same in a mirror?",
+o:["DOG","MOM","JAM","FUN"],a:1,
+w:["A mirror flips order — DOG becomes a backwards GOD with flipped letters.","","J reverses direction in a mirror, and the letter order flips too.","F has no mirror symmetry — it would point the wrong way."],
+c:"MOM in capital letters is a mirror palindrome: the letters M and O are symmetric, and the word reads the same front-to-back.",
+f:"Ambulance is written in mirror text on vehicles so drivers read it correctly in their rear-view mirrors!"},
+{id:59,cat:"visual",dif:1,q:"A sheet of paper is folded in half, then folded in half again. You punch ONE hole through it. How many holes appear when you unfold it?",
+o:["2","3","4","8"],a:2,
+w:["Two folds create four stacked layers, not two — each fold doubles the layers.","3 isn't possible: every fold doubles the count, giving powers of two.","","Folding THREE times would give 8 holes — but we only folded twice."],
+c:"One fold = 2 layers, two folds = 4 layers. The punch passes through all 4, leaving 4 holes — layer-count grows as 2 to the power of folds.",
+f:"Paper-hole puzzles are a staple of spatial IQ tests — air force pilots solve versions of them in aptitude exams."},
+{id:60,cat:"visual",dif:1,q:"Which letter has a LINE of symmetry but NO rotational symmetry?",
+o:["H","O","A","S"],a:2,
+w:["H flips perfectly left-to-right AND top-to-bottom — but it also looks the same spun 180°, so it HAS rotational symmetry.","O looks identical from every angle — it's the symmetry champion, with infinite lines and full rotation.","","Spin an S by 180° and it matches — that's rotational symmetry, and it has NO mirror line at all."],
+c:"A has a vertical mirror line, but spin it 180° and you get ∀ — upside down. Exactly one symmetry type. Classify shapes by testing each property separately.",
+f:"S, Z, and N have rotational symmetry WITHOUT mirror symmetry — flags and logos exploit this to look dynamic."},
+{id:61,cat:"visual",dif:1,v:"🎲  top = 2",q:"On a standard die, opposite faces ALWAYS add up to 7. If the TOP face shows 2, what number is on the BOTTOM?",
+o:["6","3","5","1"],a:2,
+w:["6 pairs with 1 on a standard die (6+1=7), not with 2.","3's opposite is 4 — together they make 7.","","1 pairs with the 6 — being neighbors on the number line doesn't make them opposites."],
+c:"Opposites sum to 7, so the bottom must be 7 − 2 = 5. The 'sum-to-7 rule' turns visualization into quick subtraction.",
+f:"The opposite-sides-sum-to-7 convention dates back at least 5,000 years — dice from ancient Mesopotamia already followed it!"},
+{id:62,cat:"visual",dif:2,v:"🕒 3:15",q:"At exactly 3:15, what is the angle between the clock hands?",
+o:["0°","15°","7.5°","30°"],a:2,
+w:["The minute hand sits exactly on the 3, but the hour hand has DRIFTED past 3 — they're not perfectly stacked.","A tempting round number, but the gap is smaller — the hour hand creeps slowly.","","30° is a full hour's gap — far wider than this subtle drift."],
+c:"The minute hand points at 3. The hour hand moves 30° per hour, so in 15 minutes it creeps 15/60 × 30° = 7.5° past the 3. Never forget the hour hand moves too!",
+f:"Clock-angle problems appear in job interviews at tech companies — they test whether you model continuous motion, not frozen pictures."},
+{id:63,cat:"visual",dif:2,v:"🟫🟫🟫🟫\n ▣▣\n  ▣",q:"A stack of blocks viewed from the FRONT: bottom row 4 blocks, middle row 2 blocks, top row 1 block. How many blocks are visible in total?",
+o:["6","7","8","5"],a:1,
+w:["6 misses one block — add each row separately, then total them.","","8 overcounts by one — recount the top row carefully.","5 misses two blocks — don't let stacked blocks hide in plain sight."],
+c:"4 + 2 + 1 = 7 visible blocks. Systematic row-by-row counting beats eyeballing every time — give structure to chaos.",
+f:"Breaking a complex image into labeled layers is 'decomposition' — the first computational-thinking skill programmers learn."},
+{id:64,cat:"visual",dif:2,v:"▫ ⤴45°",q:"A square rotates 45° while its size stays the same. What best describes it now?",
+o:["Triangle","Diamond","Circle","Hexagon"],a:1,
+w:["Rotation never deletes sides — all four sides survive the spin.","","Circles have no corners — rotation can't smooth corners away.","Six sides? Rotation rearranges, it never adds sides."],
+c:"A tilted square is still a square — four equal sides, four right angles — but our brain relabels it a 'diamond'. Rotation preserves EVERY property of a shape.",
+f:"Psychologists call this 'shape constancy' — we know a door is rectangular even when it swings open and looks trapezoid-shaped."},
+{id:65,cat:"visual",dif:3,v:"♟ 8×8",q:"Counting EVERY size of square (1×1, 2×2, all the way up), how many squares exist on a standard 8×8 chessboard?",
+o:["64","128","204","256"],a:2,
+w:["64 counts only the small 1×1 squares — bigger squares hide everywhere!","128 doubles the obvious answer but still misses the 2×2, 3×3… giants.","","256 is 4 × 64 — random scaling, not counting. Big squares overlap and multiply."],
+c:"Sum every size: 64 + 49 + 36 + 25 + 16 + 9 + 4 + 1 = 204. Notice the perfect squares piling up — beautiful and memorable!",
+f:"For an n×n board the answer is 1² + 2² + … + n² — a formula mathematicians proved centuries before chess was even standardized."},
+{id:66,cat:"visual",dif:3,v:"🧊 3×3×3",q:"A 3×3×3 cube is built from 27 small cubes and painted on the OUTSIDE. How many small cubes have EXACTLY 2 painted faces?",
+o:["8","12","6","4"],a:1,
+w:["8 cubes have THREE painted faces — those are the corners, not the answer.","","6 is the number of whole faces (the center cubes of each face get 1 painted side).","4 has no special role here — count the EDGES, where two painted faces meet."],
+c:"Painted twice = cubes sitting on EDGES but not corners. A cube has 12 edges, each holding exactly one middle cube → 12. Corner=3 faces, edge=2, face-center=1.",
+f:"The general formula: an n×n×n cube has 12(n−2) two-face cubes. Rubik's Cube engineers use this math to design edge pieces!"},
+
+/* ---------- MATH REASONING ---------- */
+{id:67,cat:"math",dif:0,q:"What is 15 + 27?",
+o:["32","42","41","45"],a:1,
+w:["32 forgets to cross the ten: 5 + 7 = 12, write 2 carry the 1.","","41 slips by one — the units are 5 + 7 = 12.","45 adds the tens but muddles the carried one."],
+c:"Split it: 15 + 25 = 40, then +2 = 42. Rounding one number to a friendly one and adjusting is a mental-math superpower.",
+f:"'Make a ten' (or make 25, 50, 100) is the core trick taught in top math programs like Singapore Math."},
+{id:68,cat:"math",dif:0,q:"What is half of 50, plus 10?",
+o:["30","35","25","60"],a:1,
+w:["30 adds only 5 — recheck the +10 at the end.","","25 forgot the final step — read the whole question before answering.","60 adds 10 to the wrong half — half of 50 is 25, not 50."],
+c:"Half of 50 = 25, then 25 + 10 = 35. Multi-step problems reward finishing every step.",
+f:"Most real-life mistakes aren't calculation errors — they're skipped steps. Checklists literally save lives in hospitals and aviation."},
+{id:69,cat:"math",dif:0,q:"You buy a DOZEN eggs and use 4. How many eggs are left?",
+o:["6","9","8","7"],a:2,
+w:["6 assumes a dozen is 10 — it's 12.","9 uses 11 as the starting count — a dozen is 12.","","7 starts from 11 — check what 'dozen' really means."],
+c:"A dozen = 12. 12 − 4 = 8. Special number words (dozen, score, gross) are worth memorizing.",
+f:"'Dozen' comes from the French 'douzaine'. A dozen dozens (144) is called a 'gross'!"},
+{id:70,cat:"math",dif:1,q:"What is 25% of 200?",
+o:["25","75","50","40"],a:2,
+w:["25% is a QUARTER — and a quarter of 200 is much bigger than 25.","75 would be 37.5% of 200 — too generous for a quarter.","","40 is a fifth (20%) of 200 — a quarter beats a fifth."],
+c:"25% = 1/4. Quarter of 200 = 200 ÷ 4 = 50. Turning percentages into easy fractions (50%=½, 25%=¼, 10%=⅒) makes them effortless.",
+f:"The % symbol evolved from the Italian 'per cento' (per hundred) — merchants shortened it for speed in the 1400s."},
+{id:71,cat:"math",dif:1,q:"A bus travels 120 km in 2 hours at a constant speed. What is its speed?",
+o:["60 km/h","40 km/h","50 km/h","80 km/h"],a:0,
+w:["","40 km/h would cover only 80 km in 2 hours — check by multiplying back.","50 × 2 = 100 km — 20 km short of the journey.","80 × 2 = 160 km — the bus would overshoot by far."],
+c:"Speed = distance ÷ time = 120 ÷ 2 = 60 km/h. Always sanity-check: does 60 × 2 give 120? Yes!",
+f:"The distance-speed-time triangle is one of the most-used formulas on Earth — pilots and sailors use it every single day."},
+{id:72,cat:"math",dif:1,q:"What is the AVERAGE (mean) of 10, 20, 30, and 40?",
+o:["20","30","25","35"],a:2,
+w:["20 ignores the two bigger numbers pulling the mean upward.","30 ignores the two smaller numbers pulling the mean downward.","","35 sits too high — the mean must balance all four values equally."],
+c:"Mean = sum ÷ count = 100 ÷ 4 = 25. It also sits exactly midway between the 2nd and 3rd values in this even lineup.",
+f:"The mean is like a fulcrum — the data 'balances' on it. That physical intuition is used in physics and engineering statistics."},
+{id:73,cat:"math",dif:2,q:"3 pencils cost 45¢. At the same rate, how much do 7 pencils cost?",
+o:["$1.15","95¢","90¢","$1.05"],a:3,
+w:["$1.15 rounds carelessly — find the exact price of ONE pencil first.","95¢ divides 45¢ by 3 wrongly — one pencil is 15¢.","90¢ buys only 6 pencils at this rate.",""],
+c:"One pencil = 45 ÷ 3 = 15¢. Seven pencils = 7 × 15¢ = 105¢ = $1.05. Unit price first, everything after is multiplication.",
+f:"Unit pricing is the #1 supermarket superpower — comparing 'price per 100 g' exposes sneaky packaging tricks instantly."},
+{id:74,cat:"math",dif:2,q:"A rectangle's perimeter is 30 cm and its length is 10 cm. What is its AREA?",
+o:["50 cm²","40 cm²","25 cm²","60 cm²"],a:0,
+w:["","40 cm² uses width 4 — the two lengths eat 20 cm of perimeter, not 22.","25 cm² forgets to multiply length × width and just squares the width.","60 cm² doubles the width — recall that perimeter counts TWO lengths and TWO widths."],
+c:"Perimeter = 2(length + width) → 30 = 2(10 + w) → w = 5. Area = 10 × 5 = 50 cm². Find the missing side BEFORE jumping to area.",
+f:"The same perimeter can enclose totally different areas — a 30-cm rope makes a skinny 10×5 (50 cm²) or a 7.5×7.5 square (56.25 cm²). Squares win!"},
+{id:75,cat:"math",dif:2,q:"What is 24 ÷ ½ + 10?",
+o:["58","22","48","14"],a:0,
+w:["","22 halves the 24 — but dividing BY a half is the opposite of halving.","48 stops before the +10 — finish every operation in order.","14 halves AND then adds 2 — both steps went sideways."],
+c:"Dividing by ½ DOUBLES a number: 24 ÷ ½ = 48, then 48 + 10 = 58. 'How many halves fit inside 24?' is the intuition.",
+f:"Dividing by a fraction means multiplying by its flip (reciprocal) — a rule Babylonian mathematicians used 3,700 years ago."},
+{id:76,cat:"math",dif:3,q:"What is the sum of ALL the numbers from 1 to 100?",
+o:["5,000","4,950","5,050","10,100"],a:2,
+w:["A round guess, but the pairing method gives an exact answer — no estimation needed.","4,950 pairs 99 numbers instead of all 100 — count your pairs carefully.","","10,100 treats it like 101 pairs — there are only 50 pairs, not 101."],
+c:"Pair from the ends: (1+100), (2+99), (3+98)… each pair = 101, and there are 50 pairs. 50 × 101 = 5,050. Pairing beats adding one-by-one!",
+f:"Legend says young Carl Gauss, age ~10, solved this in seconds when his teacher assigned it as busywork. He became the 'Prince of Mathematics'."},
+{id:77,cat:"math",dif:3,q:"If x + y = 10 and x − y = 4, what is x?",
+o:["3","6","8","7"],a:3,
+w:["3 is y's value, not x's — solve both and then pick the right one.","6 leaves only 4 for y, and 6 − 4 ≠ 4. Test your candidate in BOTH equations.","8 needs y = 2 for the sum, but 8 − 2 = 6, failing the second equation.",""],
+c:"Add the equations: (x + y) + (x − y) = 14 → 2x = 14 → x = 7. Eliminating one variable by combining equations is the master move.",
+f:"This 'elimination' trick was formalized in the 1800s and now powers computer graphics, weather models, and your GPS."},
+
+/* ---------- ATTENTION TO DETAIL ---------- */
+{id:78,cat:"attention",dif:0,v:"7 7 7 1 7 7 7 7 1 7",q:"How many 7s are in the row above?",
+o:["7","8","9","10"],a:1,
+w:["7 undercounts — the two sneaky 1s break the row, but there are more 7s than positions left over.","","9 counts one of the 1s by accident — slow down and tap each digit as you count.","10 counts ALL digits — the two 1s are impostors!"],
+c:"There are 8 sevens; the 1s sit in positions 4 and 9. Pointing at each item while counting slashes error rates dramatically.",
+f:"Air-traffic controllers physically point at radar blips while counting — embodied counting beats mental counting under stress."},
+{id:79,cat:"attention",dif:0,q:"Which word is spelled correctly?",
+o:["Recieve","Receive","Riceive","Receeve"],a:1,
+w:["'ei' after C is the classic swap — there's a famous rule about exactly this.","","This stacks TWO mistakes: wrong vowel order AND a doubled e.","The double-e in the middle doesn't exist in this word."],
+c:"RECEIVE follows 'i before e, EXCEPT after c' — after a C, the e comes first: re-CEI-ve.",
+f:"The 'i before e' rule has exceptions (weird, seize, science) — English spelling is famously chaotic, so verification beats memory."},
+{id:80,cat:"attention",dif:0,v:"①  676767\n②  676767\n③  676776\n④  676767",q:"Which of these four numbers is DIFFERENT from the others?",
+o:["Number ①","Number ②","Number ③","Number ④"],a:2,
+w:["① runs 6-7-6-7-6-7 — the standard pattern. Keep scanning.","② is identical to ① and ④. The impostor flips its ending.","","④ matches the group perfectly — only one line dares to be different."],
+c:"③ is 676776 — it ends in '76' instead of '67'. Pro trick: check the LAST digits first, because eyes skim the start and coast to the end.",
+f:"Professional proofreaders read text BACKWARD to defeat exactly this kind of end-of-line blindness."},
+{id:81,cat:"attention",dif:1,q:"Which string contains EXACTLY three letter O's? (Watch out — zeros are not O's!)",
+o:["0 Z O K 0 M","O 0 O Z O 0","0 0 Z O O K","O K 0 Z 0 M"],a:1,
+w:["Only ONE true O here — the round zeros are impostors.","","Count again: the pair of O's is real, but the string has only two letter O's.","Just one O hides among these circles."],
+c:"O-0-O-Z-O-0 holds exactly three letter O's; its three other circles are ZEROS. Letter vs digit is a context skill — shape alone lies.",
+f:"Hackers exploit 0/O and 1/l confusion in fake URLs (a 'homoglyph attack'). Detail-spotting is a genuine cybersecurity skill!"},
+{id:82,cat:"attention",dif:1,q:"How many times does the digit 9 appear when writing all numbers from 1 to 100?",
+o:["10","11","19","20"],a:3,
+w:["That only counts the tens place (90–99) or the units — you need BOTH places.","11 still misses nine hidden appearances in the units column.","19 forgets that 99 contributes TWO nines.",""],
+c:"Units places: 9, 19, 29… 99 = ten nines. Tens places: 90–99 = ten more. Total = 20. Counting by PLACE VALUE turns chaos into columns.",
+f:"This 'digit census' logic powers Benford's Law — forensic accountants use digit frequencies to catch fake financial records!"},
+{id:83,cat:"attention",dif:1,v:"🌚 🌚 🌝 🌚 🌚",q:"One face is different. Which position is it in?",
+o:["1st","3rd","4th","5th"],a:1,
+w:["The first face is dark like the majority — keep comparing against the group.","","The fourth face matches the dark majority.","The last face is dark too — the bright one hides earlier in the row."],
+c:"The 3rd face is the bright 🌝 among dark 🌚 faces. Compare each item against a mental 'template' of the crowd.",
+f:"This is 'change detection' — radiologists and airport screeners train it for years, and games like this measurably improve it."},
+{id:84,cat:"attention",dif:2,q:"How many times does the letter S appear in 'MISSISSIPPI'?",
+o:["2","3","5","4"],a:3,
+w:["Two misses the middle pair — MI-SSI-SSI-PPI hides S's in two clusters.","Three is one short — don't merge the two 'SS' pairs into one.","Five adds a phantom S — 'IPI' at the end has none.",""],
+c:"Spell it: M-I-SS-I-SS-I-P-P-I. The letter S appears 4 times. Chunking into syllables (MISS-ISS-IPPI) prevents merges and splits.",
+f:"Mississippi comes from the Ojibwe 'misi-ziibi' meaning 'great river' — and children have used its spelling as a rhythm game for generations."},
+{id:85,cat:"attention",dif:2,v:"FINISHED FILES ARE THE RESULT OF YEARS OF SCIENTIFIC STUDY COMBINED WITH THE EXPERIENCE OF YEARS.",q:"Read the sentence above carefully: how many times does the letter F appear in it?",
+o:["3","5","6","4"],a:2,
+w:["Almost everyone says 3 first! The brain skips the F inside OF because it sounds like a V.","Closer! One more F is hiding — check the prepositions, not just the big words.","","You're nearly there — one more F lurks among the little words."],
+c:"There are 6: FINISHED, FILES, OF, OF, scientiFic, OF. We gloss over 'OF' because fluent readers process it as a sound chunk, not letters.",
+f:"This is the most famous attention demo in psychology — proof that reading is pattern GUESSING, not letter-by-letter scanning."},
+{id:86,cat:"attention",dif:2,q:"Which pair of codes is EXACTLY the same?",
+o:["T6H8K2 · T6H6K2","M4N7V1 · M4N7V1","QW3LP5 · QW3LPS","Z8R2F9 · Z8R2P9"],a:1,
+w:["Look at the fourth character: 8 vs 6. Near-identical strings are bait — check every single position.","","The last characters differ: 5 vs S. Digit-versus-letter swaps catch skim-readers.","The fifth characters differ: F vs P. One loop of the letter changes everything."],
+c:"M4N7V1 = M4N7V1 exactly. Verification habit: scan LEFT to RIGHT, character by character, instead of trusting overall shape.",
+f:"Software code reviews work exactly this way — a single wrong character can crash a rocket (NASA lost a Mars orbiter to a unit typo!)."},
+{id:87,cat:"attention",dif:3,v:"THE CAT SAT ON THE MAT IN THE THEATER",q:"Count EVERY appearance of the 3-letter sequence T-H-E in the sentence (even hiding inside other words). How many do you find?",
+o:["3","4","5","6"],a:1,
+w:["3 counts only the standalone words — one THE is wearing a costume inside another word.","","5 invents an extra — 'MAT' and 'SAT' contain AT, not THE.","6 overcounts — double-check MAT, CAT, SAT: none contain THE."],
+c:"Four: THE (1), THE (2), THE (3), and one hiding in THEater (4). Our brains chunk words whole, so inner-word patterns vanish — detail work resists chunking.",
+f:"This blindness is why proofreaders miss doubled words ('the the') — reading at speed trades detail for meaning."},
+{id:88,cat:"attention",dif:3,v:"LINE 1 → 45 JKL 89 MN\nLINE 2 → 45 JK1 89 MN",q:"Compare the two lines. What exactly changed?",
+o:["The 45 became 54","A letter turned into a number","Nothing changed","The MN moved position"],a:1,
+w:["Both lines start with 45 — the flip happened elsewhere.","","Something DID change — comparing strings almost always hides one edit.","MN anchors the right end of both lines, untouched."],
+c:"JKL became JK1: the letter L was swapped for the digit 1. Font-swapping pairs (l/1, O/0, 5/S) are detail-spotting's final boss.",
+f:"Programmers pick fonts that make 0/Ø and l/1 unmistakable — one misread character once crashed a multi-million-dollar system!"},
+
+/* ---------- WORD LOGIC ---------- */
+{id:89,cat:"word",dif:0,q:"Which word reads the SAME backward and forward?",
+o:["LEMON","LEVEL","LADDER","LETTER"],a:1,
+w:["Backward, LEMON becomes NOMEL — no match.","","LADDER flips to REDDAL — a different animal entirely.","LETTER back-to-front gives RETTEL — close-looking but wrong."],
+c:"LEVEL is a palindrome: L-E-V-E-L matches perfectly in both directions. Test by checking outer letters first (L…L, E…E).",
+f:"The longest common English palindrome is 'tattarrattat' — a knock on the door, coined by James Joyce in 1922!"},
+{id:90,cat:"word",dif:0,q:"Cat is to KITTEN as Dog is to ___?",
+o:["Calf","Cub","Puppy","Foal"],a:2,
+w:["A calf is a baby cow (or elephant) — wrong family.","A cub is a baby bear, lion, or fox.","","A foal is a baby horse — neigh, not woof."],
+c:"A baby dog is a PUPPY. Animal-analogy questions work best when you say the relationship out loud: 'kitten is a baby cat, so I need a baby dog.'",
+f:"A baby kangaroo is a 'joey', a baby swan is a 'cygnet', and a baby owl is an 'owlet' — English is a zoo of baby names!"},
+{id:91,cat:"word",dif:0,q:"What five-letter English word becomes SHORTER when you add two letters to it?",
+o:["SMALL","SHORT","TINY","BRIEF"],a:1,
+w:["SMALL can't take two letters to mean shorter.","","TINY grows into nothing length-related.","BRIEF means short — but adding letters to it makes no new word about length."],
+c:"SHORT + 'er' = SHORTER — literally becomes the word 'shorter' when two letters are added. The riddle is self-referential!",
+f:"Word riddles exploit double meanings — the same skill used in poetry, jokes, and all great advertising slogans."},
+{id:92,cat:"word",dif:1,q:"Rearrange the letters D-U-S-T-Y to spell a real English word.",
+o:["TUSDY","DUTYS","STUDY","SYDUT"],a:2,
+w:["TUSDY keeps the same letters but forms no real word — rearranging means building something meaningful.","DUTYS cram a plural onto an unusable base — not a dictionary word.","","SYDUT is just the letters redistributed, not a word."],
+c:"DUSTY unscrambles into STUDY. Anagram tip: lock onto common endings like -ST, -DY, or -ING and rebuild around them.",
+f:"Anagrams were once considered mystical code — Galileo even announced a discovery of Saturn's rings as an anagram to protect his priority!"},
+{id:93,cat:"word",dif:1,q:"What appears ONCE in a minute, TWICE in a moment, but NEVER in a thousand years?",
+o:["The letter M","The letter O","The letter N","The letter T"],a:0,
+w:["","O appears in 'mOment' (once) but never in 'minute' — the 'once in a minute' requirement already fails.","N appears once in miNute and once in momeNt — the riddle needs a letter that is TWICE in a moment.","T sits once in minuTe and once in momenT — again the wrong counts. Only one letter doubles up in MOMENT."],
+c:"Count the letter M: 'Minute' has one M, 'MoMent' has two M's, and 'a thousand years' contains zero. Spell slowly and tally — riddles are counting in disguise.",
+f:"This riddle trains 'feature isolation' — ignoring meaning and scanning pure form. Proofreaders and cryptographers live in that mode."},
+{id:94,cat:"word",dif:1,q:"A BOOK is divided into chapters. A SONG is divided into ___?",
+o:["Covers","Albums","Verses","Notes"],a:2,
+w:["A cover is someone's re-recording of a song — not a section of it.","An album is a whole COLLECTION of songs — one level too big.","","A note is a single musical sound — far too small, like a letter versus a chapter."],
+c:"VERSES are the sections of a song, just as chapters are the sections of a book. Match the SCALE of the parts: chunk to chunk, not atom to container.",
+f:"Verses, choruses, and bridges are music's building blocks — songwriters call their blueprint the song's 'form'."},
+{id:95,cat:"word",dif:2,q:"Which instrument does NOT belong with the others?",
+o:["Guitar","Violin","Harp","Drum"],a:3,
+w:["The guitar has strings you pluck — squarely in the family.","The violin is bowed strings — a classic member.","Harp strings are plucked by hand — still strings.",""],
+c:"Guitar, violin, and harp all make sound from vibrating STRINGS. The drum is PERCUSSION — sound from a struck skin. Group by HOW the sound is made.",
+f:"Fun wrinkle: the piano is technically BOTH — hammers strike strings inside it! Scientists classify it as a 'struck string' instrument."},
+{id:96,cat:"word",dif:2,q:"If CAT = 3-1-20 and DOG = 4-15-7, then what is PIG?",
+o:["16-9-7","15-9-7","16-8-7","7-9-16"],a:0,
+w:["","P is the 16th letter, not the 15th — recount the alphabet: M13, N14, O15, P16.","I is the 9th letter, not the 8th — H is 8, I is 9.","7-9-16 reverses the code — but examples run FIRST letter first."],
+c:"Each letter is swapped for its alphabet position (A1Z26): P=16, I=9, G=7. The examples CAT and DOG prove the rule — extract the rule, then apply.",
+f:"A1Z26 is the world's simplest cipher — real spies upgraded to letter-shifting 'Caesar ciphers', used by Julius Caesar himself."},
+{id:97,cat:"word",dif:2,q:"Which common English word has THREE consecutive double letters?",
+o:["BALLOON","BOOKKEEPER","COFFEE","SUCCESS"],a:1,
+w:["BALLOON has LL then OO — only two doubles in a row.","","COFFEE packs FF and EE — just two consecutive doubles.","SUCCESS has CC…SS separated by an E — they don't touch."],
+c:"BOOKKEEPER: b-OO-KK-EE-per — three double letters marching in a row! Hunt for the pattern as letter PAIRS, not single letters.",
+f:"Its cousin 'subbookkeeper' has FOUR consecutive double letters — the only such English word on record."},
+{id:98,cat:"word",dif:3,q:"'Forward I am heavy; backward I am NOT.' What word am I?",
+o:["TOP","TEN","TON","TAR"],a:2,
+w:["TOP backward is POT — nothing about weights or negation.","TEN backward is NET — neither heavy nor 'not'.","","TAR backward is RAT — close in spirit, but no weight and no negation."],
+c:"TON is heavy (1000 kg), and reversed it spells NOT. Solve letter-reversal riddles by literally writing candidates backward.",
+f:"Words that transform when reversed are called 'semordnilaps' ('palindromes' backward!) — live/evil, drawer/reward, and ton/not."},
+{id:99,cat:"word",dif:3,q:"'The MORE of me you take, the MORE you leave behind.' What am I?",
+o:["Time","Photos","Footsteps","Breath"],a:2,
+w:["Time passes regardless — you can't 'take' it and leave more time behind.","Taking photos leaves memories, but the object left behind isn't MORE photos.","","Each breath leaves… carbon dioxide, but not 'more breath' behind you."],
+c:"FOOTSTEPS: every step you take adds to the trail you leave behind. Paradox riddles resolve when 'take' means two different things at once.",
+f:"Classic riddles train abstraction — Aristotle collected riddles as mental exercise, calling them a workout for wit."},
+
+/* ---------- CRITICAL THINKING ---------- */
+{id:100,cat:"critical",dif:0,q:"A rooster lays an egg on a pointed rooftop. Which way does the egg roll?",
+o:["To the left","To the right","It stays on the peak","Roosters don't lay eggs"],a:3,
+w:["Wind can't push an egg that was never laid.","Gravity only works on real eggs.","There's no egg to stay balanced anywhere — check the egg-layer first.",""],
+c:"ROOSTERS ARE MALE — they never lay eggs. The whole rooftop debate evaporates. Always challenge the setup's hidden assumptions before picking an answer.",
+f:"This riddle reveals 'presupposition traps' — questions that smuggle in false facts. Great thinkers interrogate the question, not just the answer."},
+{id:101,cat:"critical",dif:0,q:"You enter a dark room with a candle, an oil lamp, and a fireplace. You have ONE match. What do you light FIRST?",
+o:["The candle","The fireplace","The match","The lamp"],a:2,
+w:["The candle can't burn before something ignites it.","The fireplace is tempting for warmth — but how would you ignite it?","","The lamp needs a flame source too — order matters."],
+c:"The MATCH must be lit before it can light anything else. First things FIRST — every chain of events has a true starting link.",
+f:"This is 'precursor thinking': before optimizing the goal, secure the enabling step. Project managers call it finding the critical path."},
+{id:102,cat:"critical",dif:0,q:"Which weighs more — one pound of GOLD or one pound of FEATHERS?",
+o:["The gold","The feathers","They weigh the same","Impossible to know"],a:2,
+w:["Gold FEELS heavier because it's dense — but a pound is a pound is a pound.","Feathers are fluffier, not lighter — the scale reads one pound either way.","","'Impossible' is too humble — the weight is printed right in the question."],
+c:"Both weigh exactly ONE POUND. 'Weighs more' and 'takes up more space' are different questions — don't let density answer volume's quiz.",
+f:"Bonus twist: gold is weighed in TROY pounds (373 g) while feathers use standard pounds (454 g) — so a 'pound' of feathers really can outweigh gold!"},
+{id:103,cat:"critical",dif:1,q:"An electric train speeds north at 100 km/h. A strong wind blows from the east. Which way does the train's smoke drift?",
+o:["East","North","West","There is no smoke"],a:3,
+w:["Wind direction is a red herring here.","Smoke would lag behind — IF there were any.","West is where the wind pushes — but pushes WHAT?",""],
+c:"ELECTRIC trains have no engine smoke — there's nothing to drift. When details multiply (speed! wind! direction!), ask which ones actually matter.",
+f:"Irrelevant details hijack attention in argument and advertising too. Critical thinkers audit EVERY fact: Is it relevant? Is it even real?"},
+{id:104,cat:"critical",dif:1,q:"A doctor gives you 3 pills: take one every half hour. How long until ALL the pills are gone?",
+o:["90 minutes","60 minutes","30 minutes","45 minutes"],a:1,
+w:["90 minutes assumes you start counting AFTER the first pill — but you swallow it immediately.","","30 minutes is just one interval — three pills need two gaps.","45 minutes halves an interval wrongly — each gap is a full 30 minutes."],
+c:"You take pill #1 at minute 0, #2 at 0:30, #3 at 1:00 → total 60 minutes. Three pills create only TWO waiting gaps. Events vs intervals!",
+f:"This is the classic 'fencepost error': n posts need n−1 gaps. Programmers battle this exact bug in loops every day."},
+{id:105,cat:"critical",dif:1,q:"How many times can you subtract 10 from 100?",
+o:["10 times","9 times","Once","Infinitely"],a:2,
+w:["That's true only if you keep subtracting from 100 — but after the first subtraction you're holding 90.","Nine is just a shyer version of the same arithmetic trap — the starting value changes after step one.","","You can't subtract ANYTHING from 100 forever — and worse, after one subtraction it's no longer 100 at all."],
+c:"Only ONCE — after that you're subtracting 10 from 90, not from 100. Words pin down the state; watch how the state CHANGES after each action.",
+f:"State-tracking is the heart of both computer programs and chess tactics: every move rewrites the board."},
+{id:106,cat:"critical",dif:2,q:"A plane crashes EXACTLY on the border of two countries. Where do they bury the survivors?",
+o:["In their home countries","In whichever country has space","On the border line itself","You don't bury survivors"],a:3,
+w:["Home-country customs apply to the deceased — double-check WHO we're talking about.","Laws and logistics are a spiral of distraction — focus on the word 'survivors'.","The border is irrelevant geography for people who are alive.",""],
+c:"SURVIVORS AREN'T BURIED — they're alive! One quiet word ('survivors') dismantles the entire funeral debate.",
+f:"Single-word scrutiny is a superpower in contracts, instructions, and math word problems alike. Read like a lawyer, win like a detective."},
+{id:107,cat:"critical",dif:2,q:"If 6 workers dig 6 holes in 6 hours, how long does ONE worker take to dig HALF a hole?",
+o:["3 hours","6 hours","Half an hour","You can't dig half a hole"],a:3,
+w:["The proportional math is seductive, but check what a 'half hole' even means.","6 hours matches the rate (1 worker digs 1 hole in 6 hours) — but the trap is 'half a hole', not the math.","Halving the time can't help — any digging at all produces 'a hole'.",""],
+c:"You can't dig HALF a hole — a hole is a hole no matter its size! Any digging instantly produces 'a hole'. Sometimes the correct move is to reject the question's framing.",
+f:"This riddle guards against blind proportionality: formulas only work when reality matches their assumptions. Model first, calc second."},
+{id:108,cat:"critical",dif:2,q:"You build a house whose four walls ALL face south. A bear walks by. What color is the bear?",
+o:["Brown","Black","Gray","White"],a:3,
+w:["Brown bears live far from where this house could stand.","Black bears roam forests — but could every wall face south in a forest?","Gray isn't a real bear species anyway.",""],
+c:"Four walls facing south is only possible at the NORTH POLE (every direction from it points south). The locals are POLAR BEARS → white. Derive the location, then the animal.",
+f:"Polar bears aren't really white — their fur is transparent and hollow, reflecting light. Their skin underneath is black!"},
+{id:109,cat:"critical",dif:3,q:"Three doctors insist that Robert is their brother. Robert honestly says he has NO brothers. Who is lying?",
+o:["The doctors","Robert","Both are lying","No one is lying"],a:3,
+w:["Three independent witnesses agreeing is strong evidence — don't dismiss them.","Robert says it 'honestly' in the puzzle — take that clause seriously.","If both lied, the statements would clash — but they can coexist perfectly.",""],
+c:"NOBODY lies — the doctors are Robert's SISTERS. He has three siblings, zero of them brothers. When statements clash, hunt for the reading where BOTH are true.",
+f:"This puzzle exposes gendered assumptions. In studies, most people — including children of female surgeons — stumble on the similar 'surgeon is his mother' riddle."},
+{id:110,cat:"critical",dif:3,q:"Two students were born on the same DAY, of the same MONTH, of the same YEAR, to the SAME parents — yet they are NOT twins. How is this possible?",
+o:["One was secretly adopted","They're part of triplets","A paperwork time-travel error","It's impossible"],a:1,
+w:["Same parents rules adoption out — and adoption solves nothing about the birth date anyway.","","Documents can't bend birth biology — don't blame the calendar.","Never declare impossibility before exhausting creative explanations."],
+c:"They're two members of TRIPLETS (or quadruplets)! Each is 'not a twin' because a twin pair means exactly two — three+ births break the label. Check the definitions hiding inside words.",
+f:"'Not twins' ≠ 'not a multiple birth' — roughly 1 in 8,000 births are triplets, famous cases include identical triplet athletes and musicians."},
+];
+
+/* ================= BRAINSPARK ENGINE ================= */
+const $=id=>document.getElementById(id);
+const CATS={
+iq:{name:"IQ Test",icon:"🧠",g:"linear-gradient(135deg,#818cf8,#6366f1)"},
+logic:{name:"Logic Puzzles",icon:"🧩",g:"linear-gradient(135deg,#c084fc,#8b5cf6)"},
+pattern:{name:"Pattern Recognition",icon:"🔷",g:"linear-gradient(135deg,#67e8f9,#0891b2)"},
+memory:{name:"Memory Challenges",icon:"🃏",g:"linear-gradient(135deg,#f0abfc,#a21caf)"},
+number:{name:"Number Sequences",icon:"🔢",g:"linear-gradient(135deg,#93c5fd,#2563eb)"},
+visual:{name:"Visual Reasoning",icon:"👁️",g:"linear-gradient(135deg,#f9a8d4,#db2777)"},
+math:{name:"Math Reasoning",icon:"➗",g:"linear-gradient(135deg,#86efac,#16a34a)"},
+attention:{name:"Attention to Detail",icon:"🔍",g:"linear-gradient(135deg,#fde047,#ea8b0c)"},
+word:{name:"Word Logic",icon:"🔤",g:"linear-gradient(135deg,#5eead4,#0d9488)"},
+critical:{name:"Critical Thinking",icon:"💭",g:"linear-gradient(135deg,#fca5a5,#dc2626)"}};
+const DIFS=["Easy","Medium","Hard","Expert"];
+const DIF_TIME=[15,20,25,30], DIF_XP=[10,20,30,50], DIF_COIN=[5,10,15,25];
+const LVL_NAMES=["Curious Cub","Sharp Sparrow","Puzzle Pro","Logic Lynx","Brain Baron","Master Mind","Neural Ninja","Grand Genius","Cortex King","Galaxy Brain"];
+const PRAISE=["Brilliant! 🎉","Nailed it! 🌟","You're on fire! 🔥","Superb thinking! ⚡","Genius move! 🧠","Brain power! 💪"];
+const TRYAGAIN=["Not quite! 💪","Good try! 🌱","Tricky one! 🌀","Almost there! 🍀"];
+const BADGES=[
+{id:"first_answer",icon:"🎯",name:"First Steps",desc:"Answer your first question"},
+{id:"first_correct",icon:"💡",name:"Bright Spark",desc:"Get your first correct answer"},
+{id:"streak3",icon:"🔥",name:"On Fire",desc:"3 correct answers in a row"},
+{id:"streak5",icon:"⚡",name:"Unstoppable",desc:"5 correct answers in a row"},
+{id:"perfect10",icon:"🏆",name:"Perfectionist",desc:"Finish a run with no mistakes"},
+{id:"expert",icon:"👑",name:"Expert Tamer",desc:"Solve an Expert-level question"},
+{id:"scholar",icon:"🧠",name:"Scholar",desc:"Answer 50 questions"},
+{id:"bookworm",icon:"📚",name:"Centurion",desc:"Answer 100 questions"},
+{id:"rich",icon:"💰",name:"Coin Collector",desc:"Bank 500 coins"},
+{id:"lvl5",icon:"⭐",name:"Rising Star",desc:"Reach Level 5"},
+{id:"explorer",icon:"🌈",name:"Explorer",desc:"Play every category"},
+{id:"dedicated",icon:"🗓️",name:"Dedicated",desc:"Keep a 3-day streak"}];
+
+/* ---------- profile ---------- */
+const LSKEY="brainspark_v1";
+let profile;
+function loadProfile(){
+  try{profile=JSON.parse(localStorage.getItem(LSKEY))||null}catch(e){profile=null}
+  if(!profile) profile={xp:0,coins:0,streak:0,lastDay:"",answered:0,correct:0,badges:[],cats:{},recent:[],sound:true,dark:false,bestRun:0};
+  // daily streak
+  const today=new Date().toDateString(), yest=new Date(Date.now()-864e5).toDateString();
+  if(profile.lastDay!==today){profile.streak=(profile.lastDay===yest)?profile.streak+1:1;profile.lastDay=today;saveProfile();}
+}
+function saveProfile(){try{localStorage.setItem(LSKEY,JSON.stringify(profile))}catch(e){}}
+function levelInfo(total){let lvl=1,need=150,cur=total;while(cur>=need&&lvl<99){cur-=need;lvl++;need=150*lvl;}return{lvl,cur,need};}
+function lvlName(lvl){return LVL_NAMES[Math.min(lvl-1,LVL_NAMES.length-1)]}
+
+/* ---------- audio ---------- */
+let AC=null;
+function tone(f,d=.12,type="sine",vol=.14,when=0){
+  if(!profile.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}
+}
+const sndClick=()=>tone(660,.07,"triangle",.10);
+const sndCorrect=()=>{tone(523,.12,"sine",.16);tone(659,.12,"sine",.16,.09);tone(784,.2,"sine",.18,.18);};
+const sndWrong=()=>{tone(200,.22,"sawtooth",.10);tone(150,.3,"sawtooth",.10,.12);};
+const sndBadge=()=>{tone(880,.1,"sine",.15);tone(1174,.18,"sine",.15,.1);};
+
+/* ---------- confetti ---------- */
+const cvs=$("confetti"),ctx=cvs.getContext("2d");let parts=[],raf=null;
+function sizeCanvas(){cvs.width=innerWidth;cvs.height=innerHeight}sizeCanvas();addEventListener("resize",sizeCanvas);
+function burst(n=90){
+  const colors=["#3b82f6","#8b5cf6","#06b6d4","#facc15","#22c55e","#f472b6","#ffffff"];
+  for(let i=0;i<n;i++){parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.35,
+    vx:(Math.random()-.5)*11,vy:-Math.random()*11-4,g:.28,s:Math.random()*9+5,
+    c:colors[Math.random()*colors.length|0],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,life:1,decay:.006+Math.random()*.007});}
+  if(!raf)tick();
+}
+function tick(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+30);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;p.life-=p.decay;
+    ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.translate(p.x,p.y);ctx.rotate(p.r);
+    ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore();}
+  raf=parts.length?requestAnimationFrame(tick):null;if(!parts.length)ctx.clearRect(0,0,cvs.width,cvs.height);
+}
+
+/* ---------- toast ---------- */
+function toast(msg,ms=2800){
+  const t=document.createElement("div");t.className="toast";t.innerHTML=msg;$("toast").appendChild(t);
+  setTimeout(()=>{t.classList.add("bye");setTimeout(()=>t.remove(),400)},ms);
+}
+
+/* ---------- badges ---------- */
+function grant(id){
+  if(profile.badges.includes(id))return;
+  profile.badges.push(id);profile.coins+=50;saveProfile();sndBadge();
+  const b=BADGES.find(b=>b.id===id);
+  toast(`🏅 Badge unlocked: <b>${b.name}</b> ${b.icon}<br><small>+50 coins bonus!</small>`);
+  if(run)run.newBadges.push(b);
+}
+
+/* ---------- screens ---------- */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0);}
+
+function renderHome(){
+  const li=levelInfo(profile.xp);
+  $("h-lvlname").textContent=`Level ${profile.xp?li.lvl:1} · ${lvlName(li.lvl)}`;
+  $("h-xpsub").textContent=`${li.cur} / ${li.need} XP to next level`;
+  $("h-xpbar").style.width=(li.cur/li.need*100)+"%";
+  $("h-coins").textContent=profile.coins;
+  $("h-streak").textContent=profile.streak;
+  $("h-badges").textContent=profile.badges.length+"/"+BADGES.length;
+  $("h-solved").textContent=profile.correct;
+  const grid=$("cat-grid");grid.innerHTML="";
+  Object.keys(CATS).forEach(cid=>{
+    const count=QUESTIONS.filter(q=>q.cat===cid).length;
+    const best=profile.cats[cid]&&profile.cats[cid].best?`<span class="best">★ ${profile.cats[cid].best}/10</span>`:"";
+    const b=document.createElement("button");b.className="cat";
+    b.innerHTML=`${best}<div class="ci" style="background:${CATS[cid].g}">${CATS[cid].icon}</div><div class="cn">${CATS[cid].name}</div><div class="cc">${count} challenges</div>`;
+    b.onclick=()=>{sndClick();startRun(cid,currentDif());};
+    grid.appendChild(b);
+  });
+}
+function currentDif(){const on=document.querySelector("#seg-dif .on");return on?on.dataset.d:"mix";}
+document.querySelectorAll("#seg-dif button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#seg-dif button").forEach(x=>x.classList.remove("on"));b.classList.add("on");sndClick();});
+
+/* ---------- run engine ---------- */
+let run=null,timerInt=null,timeLeft=0,timeTotal=0,memInt=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function prepQuestion(q){
+  const idx=shuffle([0,1,2,3]);
+  return {...q,o:idx.map(i=>q.o[i]),w:idx.map(i=>q.w[i]),a:idx.indexOf(q.a)};
+}
+function sampleQuestions(catId,dif,n){
+  let pool=QUESTIONS.filter(q=>catId==="all"||q.cat===catId);
+  if(dif!=="mix"){const sub=pool.filter(q=>q.dif===+dif);if(sub.length>=5)pool=sub;}
+  const fresh=pool.filter(q=>!profile.recent.includes(q.id));
+  if(fresh.length>=n)pool=fresh;
+  return shuffle(pool.slice()).slice(0,Math.min(n,pool.length)).map(prepQuestion);
+}
+function startRun(catId,dif){
+  const list=sampleQuestions(catId,dif,10);
+  if(!list.length)return;
+  run={list,i:0,correct:0,wrong:0,streak:0,bestStreak:0,xp:0,coins:0,lives:3,ans:false,catId,newBadges:[]};
+  profile.recent=[...profile.recent,...list.map(q=>q.id)].slice(-30);
+  profile.cats[catId]=profile.cats[catId]||{plays:0,best:0};
+  profile.cats[catId].plays++;saveProfile();checkAllCats();
+  show("scr-game");renderQ();
+}
+function renderQ(){
+  const q=run.list[run.i];
+  $("g-pcount").textContent=(run.i+1)+"/"+run.list.length;
+  $("g-pbar").style.width=(run.i/run.list.length*100)+"%";
+  renderHearts();
+  $("g-score").textContent=run.xp;
+  $("g-rstreak").textContent=run.streak;
+  $("g-meta").innerHTML=`<span class="qtag cat">${CATS[q.cat].icon} ${CATS[q.cat].name}</span><span class="qtag d${q.dif}">${DIFS[q.dif]} · +${DIF_XP[q.dif]} XP</span>`;
+  if(q.mem){showMemPhase(q);return;}
+  beginQuestion();
+}
+function showMemPhase(q){
+  stopTimer();
+  const mv=$("memview"),mc=$("mem-content");
+  mc.textContent=q.mem;mc.classList.toggle("small",q.mem.length>24);
+  mv.classList.add("on");sndClick();
+  const total=q.mt||5;let left=total;
+  $("mem-num").textContent=left;
+  $("mem-arc").style.strokeDashoffset=0;
+  clearInterval(memInt);
+  memInt=setInterval(()=>{
+    left-=.1;
+    $("mem-num").textContent=Math.ceil(left);
+    $("mem-arc").style.strokeDashoffset=138.2*(1-left/total);
+    if(left<=0)endMem();
+  },100);
+  $("mem-done").onclick=()=>{sndClick();endMem();};
+  function endMem(){clearInterval(memInt);$("memview").classList.remove("on");setTimeout(beginQuestion,180);}
+}
+function beginQuestion(){
+  const q=run.list[run.i];
+  $("g-qtext").textContent=q.q;
+  const vis=$("g-visual");
+  if(q.v){vis.style.display="block";vis.textContent=q.v;vis.style.whiteSpace="pre-line";}
+  else vis.style.display="none";
+  const box=$("g-opts");box.innerHTML="";
+  q.o.forEach((t,i)=>{
+    const b=document.createElement("button");b.className="opt";
+    b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span class="otxt">${t}</span>`;
+    b.onclick=()=>selectOpt(i);
+    box.appendChild(b);
+  });
+  const sub=$("g-submit");sub.disabled=true;sub.onclick=submitAnswer;
+  const card=$("g-qcard");card.style.animation="none";card.offsetHeight;card.style.animation="";
+  startTimer(DIF_TIME[q.dif]);
+}
+function selectOpt(i){
+  if(!run||run.ans)return;
+  sndClick();
+  document.querySelectorAll(".opt").forEach((b,j)=>b.classList.toggle("sel",j===i));
+  run.picked=i;$("g-submit").disabled=false;
+}
+function startTimer(sec){
+  stopTimer();timeTotal=sec;timeLeft=sec;run.ans=false;run.picked=null;
+  const arc=$("g-tarc"),num=$("g-tnum"),wrap=$("g-timer");
+  wrap.classList.remove("warn","hot");num.textContent=Math.ceil(sec);arc.style.strokeDashoffset=0;
+  timerInt=setInterval(()=>{
+    timeLeft-=.1;
+    arc.style.strokeDashoffset=119.4*(1-timeLeft/timeTotal);
+    num.textContent=Math.max(0,Math.ceil(timeLeft));
+    wrap.classList.toggle("warn",timeLeft<=timeTotal*.4&&timeLeft>5);
+    wrap.classList.toggle("hot",timeLeft<=5);
+    if(timeLeft<=0){stopTimer();onTimeout();}
+  },100);
+}
+function stopTimer(){clearInterval(timerInt);}
+function onTimeout(){
+  if(run.ans)return;run.ans=true;run.picked=null;
+  lockOpts(null);sndWrong();
+  setTimeout(()=>showFeedback(false,true),650);
+}
+function lockOpts(picked){
+  const q=run.list[run.i];
+  document.querySelectorAll(".opt").forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.a)b.classList.add("ok");
+    else if(i===picked)b.classList.add("bad");
+    else b.classList.add("dim");
+  });
+}
+function submitAnswer(){
+  if(run.ans||run.picked==null)return;
+  run.ans=true;stopTimer();
+  const q=run.list[run.i],picked=run.picked,good=picked===q.a;
+  lockOpts(picked);
+  if(good)sndCorrect();else sndWrong();
+  setTimeout(()=>showFeedback(good,false),650);
+}
+function showFeedback(good,timedOut){
+  const q=run.list[run.i],picked=run.picked;
+  // stats
+  profile.answered++;grant("first_answer");
+  const verdict=$("s-verdict"),icon=$("s-icon"),title=$("s-title"),subT=$("s-sub");
+  const whyw=$("s-whyw"),whywT=$("s-whyw-t");
+  const gains=$("s-gains");gains.innerHTML="";
+  if(good){
+    const base=DIF_XP[q.dif];
+    const fastBonus=timedOut?0:(timeLeft>=timeTotal*.5?5:0);
+    const xpGain=base+fastBonus,coinGain=DIF_COIN[q.dif]+(fastBonus?2:0);
+    run.xp+=xpGain;run.coins+=coinGain;run.correct++;run.streak++;
+    run.bestStreak=Math.max(run.bestStreak,run.streak);
+    profile.xp+=xpGain;profile.coins+=coinGain;profile.correct++;
+    verdict.className="verdict good";icon.textContent="✅";
+    title.textContent="Correct!";subT.textContent=PRAISE[Math.random()*PRAISE.length|0];
+    whyw.style.display="none";
+    gains.innerHTML=`<div class="gain">+${xpGain} XP</div><div class="gain coin">+${coinGain} 🪙</div>`+(fastBonus?`<div class="gain bonus">⚡ Speed bonus!</div>`:"");
+    burst(90);flyXP("+"+xpGain+" XP");
+    if(run.streak>=3)grant("streak3");
+    if(run.streak>=5)grant("streak5");
+    if(q.dif===3)grant("expert");
+    grant("first_correct");
+  }else{
+    run.wrong++;run.streak=0;run.lives--;
+    verdict.className="verdict bad";icon.textContent="❌";
+    title.textContent="Incorrect";subT.textContent=TRYAGAIN[Math.random()*TRYAGAIN.length|0];
+    whyw.style.display="block";
+    if(timedOut){
+      whywT.innerHTML=`⏰ <b>Time ran out!</b> The ${DIF_TIME[q.dif]}-second limit passed. Don't worry — speed comes with practice. Below is how to solve it.`;
+    }else{
+      whywT.innerHTML=`You picked <b>"${q.o[picked]}"</b> — ${q.w[picked]}`;
+    }
+    gains.innerHTML=`<div class="gain" style="background:rgba(239,68,68,.14)">💔 −1 life</div>`;
+  }
+  if(profile.answered>=50)grant("scholar");
+  if(profile.answered>=100)grant("bookworm");
+  $("s-whyc").innerHTML=`The correct answer is <b>"${q.o[q.a]}"</b>.<br>${q.c}`;
+  $("s-fact").textContent=q.f;
+  const done=run.i>=run.list.length-1||run.lives<=0;
+  $("s-next").innerHTML=done?(run.lives<=0?"💔 Out of Lives — See Results":"🏁 See My Results"):"Next Question ➜";
+  saveProfile();
+  renderHearts();$("g-score").textContent=run.xp;$("g-rstreak").textContent=run.streak;
+  $("sheetwrap").classList.add("on");
+}
+function renderHearts(){
+  $("g-hearts").innerHTML=[0,1,2].map(i=>`<span class="${i<run.lives?"":"lost"}">❤️</span>`).join("");
+}
+function flyXP(txt){
+  const r=$("g-submit").getBoundingClientRect();
+  const el=document.createElement("div");el.className="xpfly";el.textContent=txt;
+  el.style.left=(r.left+r.width/2-24)+"px";el.style.top=(r.top-6)+"px";
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1100);
+}
+$("s-next").onclick=()=>{
+  sndClick();
+  $("sheetwrap").classList.remove("on");
+  if(run.lives<=0||run.i>=run.list.length-1){endRun();}
+  else{run.i++;renderQ();}
+};
+$("btn-quit").onclick=()=>{
+  sndClick();stopTimer();clearInterval(memInt);$("memview").classList.remove("on");
+  if(run&&(run.correct+run.wrong>0)){run.i=run.list.length-1;endRun();}
+  else{run=null;renderHome();show("scr-home");}
+};
+
+/* ---------- results ---------- */
+function checkAllCats(){if(Object.keys(profile.cats).length>=10)grant("explorer");}
+function endRun(){
+  stopTimer();clearInterval(memInt);
+  const n=run.correct+run.wrong,acc=n?Math.round(run.correct/n*100):0;
+  const li0=levelInfo(profile.xp-run.xp).lvl,li1=levelInfo(profile.xp);
+  const catBest=profile.cats[run.catId];
+  if(catBest&&run.correct>(catBest.best||0))catBest.best=run.correct;
+  profile.bestRun=Math.max(profile.bestRun||0,run.correct);
+  if(run.correct===run.list.length&&run.list.length>=10)grant("perfect10");
+  if(profile.coins>=500)grant("rich");
+  if(li1.lvl>=5)grant("lvl5");
+  if(profile.streak>=3)grant("dedicated");
+  saveProfile();
+  $("r-score").textContent=run.correct+"/"+run.list.length;
+  $("r-acc").textContent=acc+"% accuracy · "+n+" answered";
+  $("r-correct").textContent=run.correct;
+  $("r-best").textContent=run.bestStreak+" 🔥";
+  $("r-xp").textContent="+"+run.xp;
+  $("r-coins").textContent="+"+run.coins+" 🪙";
+  const rank=acc===100?"🏆 Grandmaster Genius":acc>=80?"🌟 Brain Wizard":acc>=60?"⚡ Sharp Thinker":acc>=40?"🔍 Puzzle Explorer":"🌱 Growing Mind";
+  $("r-rank").textContent=rank;
+  const lu=$("r-lvlup");
+  if(li1.lvl>li0.lvl&&run.xp>0){lu.style.display="block";lu.innerHTML=`<b>🎉 LEVEL UP!</b><div>You reached <b>Level ${li1.lvl} · ${lvlName(li1.lvl)}</b>! Keep that brain burning!</div>`;burst(160);}
+  else lu.style.display="none";
+  const nb=$("r-badges");
+  nb.innerHTML=run.newBadges.map(b=>`<div class="newbadge">${b.icon} ${b.name}</div>`).join("");
+  if(run.correct>=Math.ceil(run.list.length*.8))burst(150);
+  show("scr-result");
+}
+$("r-again").onclick=()=>{sndClick();startRun(run.catId,currentDif());};
+$("r-home").onclick=()=>{sndClick();run=null;renderHome();show("scr-home");};
+$("r-share").onclick=async()=>{
+  sndClick();
+  const li=levelInfo(profile.xp);
+  const clean=`⚡ I just scored ${run.correct}/${run.list.length} (${$("r-acc").textContent.split(" ")[0]}) on BrainSpark Brain Games! 🧠 Level ${li.lvl} ${lvlName(li.lvl)} · ${profile.coins} 🪙 · ${profile.streak}🔥 day streak. Can you beat my brain? 🏆`;
+  try{
+    if(navigator.share){await navigator.share({title:"BrainSpark Score",text:clean});}
+    else{await navigator.clipboard.writeText(clean);toast("📋 Score copied! Paste it anywhere to challenge friends 🚀");}
+  }catch(e){
+    try{const ta=document.createElement("textarea");ta.value=clean;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("📋 Score copied to clipboard!");}catch(_){}
+  }
+};
+
+/* ---------- badges modal ---------- */
+function renderBadges(){
+  $("b-count").textContent=profile.badges.length+"/"+BADGES.length+" unlocked";
+  $("b-grid").innerHTML=BADGES.map(b=>{
+    const un=profile.badges.includes(b.id);
+    return `<div class="badge ${un?"":"locked"}"><span class="bicon">${b.icon}</span><div class="bname">${b.name}</div><div class="bdesc">${b.desc}</div></div>`;
+  }).join("");
+}
+$("btn-badges").onclick=()=>{sndClick();renderBadges();$("modal-badges").classList.add("on");};
+$("b-close").onclick=$("modalbg").onclick=()=>$("modal-badges").classList.remove("on");
+
+/* ---------- settings ---------- */
+function applySettings(){
+  document.body.classList.toggle("dark",profile.dark);
+  $("btn-dark").textContent=profile.dark?"☀️":"🌙";
+  $("btn-sound").textContent=profile.sound?"🔊":"🔇";
+}
+$("btn-dark").onclick=()=>{profile.dark=!profile.dark;saveProfile();applySettings();sndClick();};
+$("btn-sound").onclick=()=>{profile.sound=!profile.sound;saveProfile();applySettings();sndClick();};
+
+/* ---------- quick play ---------- */
+$("btn-quick").onclick=()=>{sndClick();startRun("all",currentDif());};
+
+/* ---------- boot ---------- */
+loadProfile();applySettings();renderHome();
+</script><script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a1dacf820cd92490',t:'MTc4NDQ3NTQ3OQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
